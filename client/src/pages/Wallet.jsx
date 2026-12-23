@@ -29,7 +29,7 @@ export default function Wallet({ token, onExit, embedded }) {
   const spendCoins = () => run(async () => { const r = await api('/api/qiva/spend-coins', { method: 'POST', token, body: { qiva: Number(spend) } }); setMsg(`+${r.added} 🪙 ajoutées à tes pièces de jeu.`); setSpend(''); });
   const withdraw = () => run(async () => {
     const r = await api('/api/qiva/withdraw', { method: 'POST', token, body: { amount: Number(amount) } });
-    setMsg(`Envoyé ! ${amount} ${d.code} arrivent dans ton Pi Wallet (testnet). Reçu : ${String(r.txHash).slice(0, 10)}…`); setAmount('');
+    setMsg(`Envoyé ! ${amount} ${d.code} arrivent dans ton Pi Wallet. Reçu : ${String(r.txHash).slice(0, 10)}…`); setAmount('');
   });
 
   if (!d) return <div className="wl"><p className="state" role="status">{err || 'Chargement…'}</p><button className="ghost-btn" onClick={onExit}>← Retour</button></div>;
@@ -38,7 +38,7 @@ export default function Wallet({ token, onExit, embedded }) {
       {!embedded && <button className="ghost-btn" onClick={onExit}>← Retour aux jeux</button>}
       <h1>Mon portefeuille</h1>
       <div className="wl-card">
-        <small>Mon essence {d.code} (testnet, sans valeur)</small>
+        <small>Mon essence {d.code} (essence du jeu)</small>
         <div className="wl-bal">{d.balance.toLocaleString('fr-FR')} {d.code}</div>
         <small>Achetés en π ou gagnés dans les défis du jour. C’est avec ce solde que tu joues.</small>
       </div>
@@ -74,7 +74,7 @@ export default function Wallet({ token, onExit, embedded }) {
       {d.earnings.length > 0 && (
         <div className="wl-card"><b>Derniers mouvements</b><div className="wl-list">{d.earnings.map((e, i) => <div key={i}><span>{({ challenge: 'Défi du jour', withdraw: 'Retrait', purchase: 'Achat en π', spend: 'Pièces de jeu' }[e.kind] || 'Remboursement')}</span><span>{e.delta > 0 ? '+' : ''}{e.delta}</span></div>)}</div></div>
       )}
-      <small>Testnet uniquement : aucune valeur réelle. Le Mainnet viendra plus tard, après vérifications.</small>
+      <small>Le QIVA est l’essence du jeu : il sert uniquement à jouer dans ORQIVANA. Il n’est ni retirable ni échangeable.</small>
     </div>
   );
 }

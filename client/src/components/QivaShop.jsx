@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { startPiPayment } from './Auth.jsx';
 import { Chest } from './ChestScene.jsx';
 
-// Boutique de QIVA (testnet) : le joueur paie en π de test, le QIVA arrive dans son solde interne.
+// Boutique de QIVA : le joueur paie en π, le QIVA arrive dans son solde interne.
 // Le prix est lu côté serveur dans le pool et verrouillé à la commande ; le navigateur ne choisit jamais de montant.
 export default function QivaShop({ token, onChange }) {
   const [d, setD] = useState(null);
@@ -34,7 +34,7 @@ export default function QivaShop({ token, onChange }) {
   return (
     <div className="wl-card">
       <b>Boutique {d.code}</b>
-      <small>Payée en π de test. Prix du moment : {Number(d.price.piPerQiva).toFixed(4).replace('.', ',')} π par {d.code} ({d.price.source === 'pool' ? 'lu dans le pool' : 'prix de référence'}), marge incluse en plus. Le {d.code} arrive dans ton solde du jeu. Testnet : aucune valeur réelle.</small>
+      <small>Payée en π. Prix du moment : {Number(d.price.piPerQiva).toFixed(4).replace('.', ',')} π par {d.code} ({d.price.source === 'pool' ? 'lu dans le pool' : 'prix de référence'}), marge incluse en plus. Le {d.code} arrive dans ton solde du jeu. Le QIVA est l’essence du jeu : ni retirable ni échangeable.</small>
       {!d.enabled && <p className="aq-err">La boutique n’est pas encore activée sur ce serveur.</p>}
       <div className="cs-row">
         {d.chests.map((c) => (

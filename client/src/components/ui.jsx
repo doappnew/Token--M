@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { APP_NAME, APP_TAGLINE, asset } from '../brand.js';
+import { useLang, setLang } from '../i18n.js';
 
 export const Img = ({ name, alt = '', className, width, height }) => (
   <img src={asset(name)} alt={alt} className={className} width={width} height={height} loading="lazy" decoding="async" />
@@ -9,7 +10,7 @@ export const Img = ({ name, alt = '', className, width, height }) => (
 export function Logo({ onClick }) {
   return (
     <button className="brand" onClick={onClick} aria-label={`${APP_NAME}, accueil`}>
-      <span className="brand-crown" aria-hidden="true">♛</span>
+      <img className="brand-logo" src="/assets/logo-orqivana-rond.webp" alt="" width="44" height="44" style={{ width: 44, height: 44, borderRadius: "50%", flex: 'none' }} />
       <span>{APP_NAME}<small>{APP_TAGLINE}</small></span>
     </button>
   );
@@ -73,6 +74,18 @@ export function SoonCard({ icon, title, text }) {
       <h3>{title}</h3>
       <p>{text}</p>
       <em className="soon-tag">Bientôt disponible</em>
+    </div>
+  );
+}
+
+// Bouton FR / EN : choix de la langue de l'interface.
+export function LangToggle({ className = '' }) {
+  const { lang } = useLang();
+  return (
+    <div className={`lang-toggle ${className}`} role="group" aria-label="Langue / Language">
+      {['fr', 'en'].map((l) => (
+        <button key={l} type="button" className={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
+      ))}
     </div>
   );
 }

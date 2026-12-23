@@ -16,6 +16,7 @@ export default function Profile({ token, player, progress }) {
         </div>
       </div>
 
+
       <State loading={stats.loading} error={stats.error} onRetry={stats.reload}>
         <div className="stat-grid">
           <div className="panel stat"><b>{s?.games ?? 0}</b><small>parties terminées</small></div>
