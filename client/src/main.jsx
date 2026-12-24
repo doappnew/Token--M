@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { Privacy, Terms } from './pages/Legal.jsx';
 import './styles.css';
+import { applyTheme } from './theme.js';
+
+applyTheme();
 
 // Filet de sécurité : si un écran plante, le joueur voit un message et un bouton, jamais une page vide.
 class Safe extends React.Component {
