@@ -1,6 +1,6 @@
 import {
   CATEGORIES, MODES, PLAY_MODES, DAILY_XP_CAP,
-  judgeAnswer, cheatFlag, scoreForAnswer, xpForAnswer, shuffledOrder, progress, quizTrophies, quizQiva, READY_WINDOW_MS,
+  judgeAnswer, cheatFlag, scoreForAnswer, xpForAnswer, shuffledOrder, progress, quizTrophies, quizQiva, READY_WINDOW_MS, secondsFor,
 } from './rules.js';
 
 const isUuid = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
@@ -20,8 +20,8 @@ setInterval(() => {
 }, 5 * 60_000).unref();
 
 // Temps réellement accordé pour une question (en secondes), selon le mode et l'horloge globale
-function allowedSeconds(game, cfg, servedAtMs) {
-  if (!cfg.totalSeconds) return cfg.seconds;
+function allowedSeconds(game, cfg, servedAtMs, level) {
+  if (!cfg.totalSeconds) return secondsFor(cfg, level);
   const deadline = new Date(game.started_at).getTime() + cfg.totalSeconds * 1000;
   return Math.max(0, Math.min(cfg.seconds, (deadline - servedAtMs) / 1000));
 }
@@ -65,7 +65,7 @@ export function registerGameRoutes(app, { supabase, requireAuth }) {
       category: q.category,
       question: qText,
       options: order.map((i) => qOpts[i]),
-      seconds: Math.ceil(allowedSeconds(game, cfg, now)),
+      seconds: Math.ceil(allowedSeconds(game, cfg, now, q.level)),
       clockLeft: cfg.totalSeconds
         ? Math.max(0, Math.round((new Date(game.started_at).getTime() + cfg.totalSeconds * 1000 - now) / 1000))
         : null,
@@ -157,6 +157,8 @@ export function registerGameRoutes(app, { supabase, requireAuth }) {
     const { data: row } = await supabase.from('game_answers').select('*').eq('game_id', gameId).eq('position', position).single();
     if (!row) return res.status(404).json({ error: 'question_not_served' });
     if (row.answered_at) return res.status(409).json({ error: 'already_answered' });
+    const lq = await supabase.from('questions').select('level').eq('id', row.question_id).single();
+    const level = lq.data?.level;
     const now = Date.now();
     let servedMs = new Date(row.served_at).getTime();
     // Pas de redémarrage en mode chrono (horloge globale), ni deux fois, ni après le délai de lecture
@@ -167,7 +169,7 @@ export function registerGameRoutes(app, { supabase, requireAuth }) {
       if (!ue && upd?.length) servedMs = now;
     }
     res.json({
-      seconds: Math.max(0, Math.ceil(allowedSeconds(game, cfg, servedMs) - (now - servedMs) / 1000)),
+      seconds: Math.max(0, Math.ceil(allowedSeconds(game, cfg, servedMs, level) - (now - servedMs) / 1000)),
       clockLeft: cfg.totalSeconds ? Math.max(0, Math.round((new Date(game.started_at).getTime() + cfg.totalSeconds * 1000 - now) / 1000)) : null,
     });
   });
@@ -198,7 +200,7 @@ export function registerGameRoutes(app, { supabase, requireAuth }) {
     const now = new Date();
     const servedMs = new Date(row.served_at).getTime();
     const elapsedMs = now.getTime() - servedMs;
-    const seconds = allowedSeconds(game, cfg, servedMs);
+    const seconds = allowedSeconds(game, cfg, servedMs, q.level);
     const chosenOriginal = choice >= 0 ? row.option_order[choice] : -1;
     const { correct, timedOut } = judgeAnswer({ chosenIndex: chosenOriginal, correctIndex: q.correct_index, elapsedMs, seconds });
     const flag = cheatFlag(correct, elapsedMs, awayMs);

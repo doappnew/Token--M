@@ -304,11 +304,12 @@ test('le temps d’une question démarre au clic « Question suivante » (une se
   const row = t.fake.db.game_answers.find((a) => a.game_id === gameId && a.position === 2);
   row.served_at = new Date(Date.now() - 10_000).toISOString();
   const r1 = await t.call(t.alice, 'POST', `/api/game/${gameId}/ready`, { position: 2 });
-  assert.equal(r1.status, 200); assert.equal(r1.body.seconds, 20); // temps complet, malgré les 10 s de lecture
+  const lvl = t.fake.db.questions.find((x) => x.id === row.question_id).level;
+  assert.equal(r1.status, 200); assert.equal(r1.body.seconds, { debutant: 15, intermediaire: 14, avance: 12, expert: 12 }[lvl]); // temps complet du niveau, malgré les 10 s de lecture
   const first = row.served_at;
   row.served_at = new Date(Date.now() - 10_000).toISOString(); // un second appel ne doit rien redonner
   const r2 = await t.call(t.alice, 'POST', `/api/game/${gameId}/ready`, { position: 2 });
-  assert.ok(r2.body.seconds <= 10 && r2.body.seconds >= 9, `seconds=${r2.body.seconds}`);
+  assert.ok(r2.body.seconds <= r1.body.seconds - 9 && r2.body.seconds >= r1.body.seconds - 10, `seconds=${r2.body.seconds}`);
   assert.notEqual(first, undefined);
   assert.equal((await t.call(t.alice, 'POST', `/api/game/${gameId}/ready`, { position: 1 })).status, 409); // déjà répondue
   assert.equal((await t.call(t.alice, 'POST', `/api/game/${gameId}/ready`, { position: 7 })).status, 404);

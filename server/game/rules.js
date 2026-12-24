@@ -8,12 +8,16 @@ export const READY_WINDOW_MS = 45_000; // délai maximal pour lire l'explication
 
 // Réglages par mode. Les temps courts rendent la recherche sur un second appareil peu rentable.
 export const MODES = {
-  solo:   { count: 10, seconds: 20, lives: null, totalSeconds: null },
+  solo:   { count: 10, seconds: 12, lives: null, totalSeconds: null, perLevel: true },
   chrono: { count: 30, seconds: 10, lives: null, totalSeconds: 60 },
   survie: { count: 30, seconds: 10, lives: 3, totalSeconds: null },
   // Défi du jour : mêmes 10 questions pour tous, une tentative par jour, XP doublée (plafond quotidien inchangé)
-  defi_jour: { count: 10, seconds: 20, lives: null, totalSeconds: null, xpMultiplier: 2 },
+  defi_jour: { count: 10, seconds: 12, lives: null, totalSeconds: null, xpMultiplier: 2, perLevel: true },
 };
+// Temps par question selon la difficulté (modes Solo et Défi du jour) : assez pour lire et réfléchir,
+// trop court pour chercher la réponse sur un autre appareil.
+export const LEVEL_SECONDS = { debutant: 15, intermediaire: 14, avance: 12, expert: 12 };
+export const secondsFor = (cfg, level) => (cfg.perLevel && LEVEL_SECONDS[level]) || cfg.seconds;
 export const MODE_IDS = Object.keys(MODES);
 export const PLAY_MODES = ['solo', 'chrono', 'survie']; // modes lancés depuis une catégorie
 
