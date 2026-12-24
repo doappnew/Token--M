@@ -32,20 +32,22 @@ export default function DailyChallenges({ onChoose, only }) {
         <h2><span aria-hidden="true">🔥</span> {tr('Défis du jour', 'Daily challenges')}</h2>
         <span className="dc-timer" aria-label={`${tr('Temps restant', 'Time left')} : ${fmt(left)}`}>⏳ {fmt(left)}</span>
       </div>
-      <div className="dc-row">
+      <div className="dc-row dcb-list">
         {list.filter((c) => !only || c.game === only).map((c) => (
-          <article key={c.id} className={`dc-card ${c.kind}${c.live ? ' live' : ''}`}>
-            <span className="dc-shine" aria-hidden="true" />
-            <div className="dc-top">
-              <span className="dc-ic" aria-hidden="true">{c.icon}</span>
-              <em>{c.kind === 'seuil' ? tr('Objectif', 'Goal') : tr('Classement', 'Ranking')}</em>
+          <article key={c.id} className={`dcb dcb-${c.id}${c.live ? ' live' : ' soon'}`}>
+            <span className="dcb-glow" aria-hidden="true" />
+            <span className="dcb-stripes" aria-hidden="true" />
+            <span className="dcb-shine" aria-hidden="true" />
+            <div className="dcb-medal" aria-hidden="true"><span>{c.icon}</span></div>
+            <div className="dcb-main">
+              <span className="dcb-ribbon">{c.id === 'quiz-seuil' ? tr('★ DÉFI DU JOUR', '★ DAILY CHALLENGE') : c.kind === 'seuil' ? tr('NIVEAU', 'LEVEL') : tr('CLASSEMENT', 'RANKING')}</span>
+              <h3>{tr(c.title, en(c)[0])}</h3>
+              <p>{tr(c.goal, en(c)[1])}</p>
+              <div className="dcb-rew">{tr(c.reward, en(c)[2])}</div>
             </div>
-            <h3>{tr(c.title, en(c)[0])}</h3>
-            <p>{tr(c.goal, en(c)[1])}</p>
-            <div className="dc-rew">{tr(c.reward, en(c)[2])}</div>
             {c.live
-              ? <button className="gold-btn dc-btn" onClick={() => onChoose(c.game, c.id)}>{tr('Relever le défi ▶', 'Take the challenge ▶')}</button>
-              : <button className="ghost-btn dc-btn" disabled>{tr('Bientôt jouable', 'Playable soon')}</button>}
+              ? <button className="dcb-btn" onClick={() => onChoose(c.game, c.id)}>{tr('Relever le défi', 'Take it on')} <b aria-hidden="true">▶</b></button>
+              : <button className="dcb-btn off" disabled>{tr('Bientôt', 'Soon')}</button>}
           </article>
         ))}
       </div>
