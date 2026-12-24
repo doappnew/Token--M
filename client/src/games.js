@@ -7,6 +7,11 @@ export const GAMES = [
     text: 'Réponds vite et juste : 6 catégories, 4 niveaux, des modes Solo, Chrono, Survie et un défi chaque jour.',
     en: { tagline: 'General knowledge, Africa, science, sport, history and Web3', text: 'Answer fast and right: 6 categories, 4 levels, Solo, Chrono and Survival modes, plus a daily challenge.' },
   },
+];
+
+// Édition concours (Mainnet) : seul le Quiz est proposé. Moto Rush et Aqua Hunt sont rangés ici, hors de l'interface ;
+// pour les réactiver plus tard, remets ces entrées dans GAMES.
+export const PAUSED_GAMES = [
   {
     id: 'aqua', available: true, icon: '🐋', image: 'aqua/blue-whale', promo: 'aqua',
     title: 'ORQIVANA Aqua Hunt', tagline: 'Expédition sous-marine',

@@ -135,9 +135,20 @@ export function createFake(seed = {}) {
       db.questions.filter((q) => q.status === 'publiee').forEach((q) => { m[q.category] = (m[q.category] || 0) + 1; });
       return Object.entries(m).map(([category, total]) => ({ category, total }));
     },
-    pick_questions: ({ p_category, p_count }) => {
-      const ids = db.questions.filter((q) => q.category === p_category && q.status === 'publiee').map((q) => q.id);
-      return ids.sort(() => Math.random() - 0.5).slice(0, p_count);
+    pick_questions: ({ p_category, p_player, p_count }) => {
+      const mine = new Set(db.games.filter((g) => g.player_id === p_player).map((g) => g.id));
+      const last = new Map();
+      (db.game_answers || []).filter((a) => mine.has(a.game_id)).forEach((a) => last.set(a.question_id, Math.max(last.get(a.question_id) || 0, new Date(a.served_at).getTime())));
+      const live = db.questions.filter((q) => q.category === p_category && q.status === 'publiee');
+      const pool = live.filter((q) => !last.has(q.id) || live.length < 60);
+      return pool.sort((a, b) => ((last.get(a.id) ? 1 : 0) - (last.get(b.id) ? 1 : 0)) || ((last.get(a.id) || 0) - (last.get(b.id) || 0)) || (Math.random() - 0.5)).slice(0, p_count).map((q) => q.id);
+    },
+    unseen_counts: ({ p_player }) => {
+      const mine = new Set(db.games.filter((g) => g.player_id === p_player).map((g) => g.id));
+      const seen = new Set((db.game_answers || []).filter((a) => mine.has(a.game_id)).map((a) => a.question_id));
+      const m = {}; const tot = {};
+      db.questions.filter((q) => q.status === 'publiee').forEach((q) => { tot[q.category] = (tot[q.category] || 0) + 1; if (!seen.has(q.id)) m[q.category] = (m[q.category] || 0) + 1; });
+      return Object.keys(tot).map((category) => ({ category, total: tot[category] < 60 ? tot[category] : (m[category] || 0) }));
     },
     award_xp: ({ p_player, p_amount, p_cap, p_game, p_reason }) => {
       const p = db.players.find((x) => x.id === p_player);

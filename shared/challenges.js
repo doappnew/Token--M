@@ -15,7 +15,7 @@ export function challengesFor(day = utcDay()) {
   const fish = pick(day, 'aqua', [20, 25, 30, 35]);
   const lvl = pick(day, 'moto', [1, 2, 3]);
   return [
-    { id: 'quiz-seuil', game: 'quiz', kind: 'seuil', icon: '♛', title: 'Défi du jour Quiz', goal: 'Au moins 8 bonnes réponses sur 10', reward: '🪙 pièces + 🏅 badge', live: true },
+    { id: 'quiz-seuil', game: 'quiz', kind: 'seuil', icon: '♛', title: 'Défi du jour Quiz', goal: 'Au moins 8 bonnes réponses sur 10', reward: '🪙 pièces + 🏅 badge', live: true, en: { title: 'Quiz daily challenge', goal: 'At least 8 correct answers out of 10', reward: '🪙 coins + 🏅 badge' } },
     { id: 'aqua-seuil', game: 'aqua', kind: 'seuil', icon: '🐋', title: 'Chasse du jour', goal: `Capture ${fish} poissons en une partie`, reward: '🪙 pièces + 🏅 badge', live: false, target: fish },
     { id: 'moto-seuil', game: 'moto', kind: 'seuil', icon: '🏍', title: 'Course du jour', goal: `Termine le niveau ${lvl} avec au moins 1 vie`, reward: '✦ Part du lot QIVA (testnet)', live: true, target: lvl },
     { id: 'moto-classement', game: 'moto', kind: 'classement', icon: '🏆', title: 'Course des champions', goal: 'Le meilleur temps du jour, même parcours pour tous', reward: '✦ Lot QIVA pour le Top 10 (testnet)', live: true },

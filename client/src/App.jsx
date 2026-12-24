@@ -30,6 +30,7 @@ export default function App() {
   const [page, setPage] = useState('home');
   const [playing, setPlaying] = useState(null);   // { category, mode } ou { daily: true }
   const [focusCats, setFocusCats] = useState(0);
+  const [focusShop, setFocusShop] = useState(0);
   const [bootError, setBootError] = useState('');
   const [stage, setStage] = useState('splash'); // splash → terms (une seule fois) → app
 
@@ -107,13 +108,14 @@ export default function App() {
         mode={playing.mode}
         daily={playing.daily}
         onFinished={refreshProgress}
+        onRecharge={() => { setPlaying(null); setPage('home'); setFocusShop((n) => n + 1); }}
         onExit={() => { setPlaying(null); refreshProgress(); }}
       />
     );
   }
 
   const pages = {
-    home: <Home token={token} progress={progress} go={go} scrollToCategories={focusCats}
+    home: <Home token={token} progress={progress} go={go} scrollToCategories={focusCats} scrollToShop={focusShop}
       onPlay={(category, mode) => setPlaying({ category, mode })} onDaily={() => setPlaying({ daily: true })} />,
     rankings: <Rankings token={token} />,
     rewards: <Rewards token={token} />,

@@ -1,3 +1,4 @@
+import { getLang } from './i18n.js';
 export const ERRORS = {
   invalid_username: 'Pseudo invalide : 3 à 24 caractères (lettres, chiffres, _ . -).',
   too_many_attempts: 'Trop d’essais. Réessayez dans quelques minutes.',
@@ -24,7 +25,7 @@ export const ERRORS = {
   pi_unreachable: 'Pi est injoignable pour le moment.',
   pi_already_used: 'Ce compte Pi est déjà lié à un autre joueur.',
   unauthorized: 'Session expirée. Reconnectez-vous.',
-  not_enough_questions: 'Pas encore assez de questions dans cette catégorie. Elles arrivent bientôt !',
+  not_enough_questions: 'Tu as vu toutes les questions disponibles dans cette catégorie. De nouvelles arrivent bientôt !',
   already_answered: 'Cette question a déjà reçu une réponse.',
   game_finished: 'Cette partie est terminée.',
   daily_already_played: 'Tu as déjà joué le défi du jour. Reviens demain !',
@@ -58,18 +59,47 @@ export const STORAGE_KEY = 'orqivana_session';
 export const readToken = () => { try { return localStorage.getItem(STORAGE_KEY) || ''; } catch { return ''; } };
 export const saveToken = (t) => { try { t ? localStorage.setItem(STORAGE_KEY, t) : localStorage.removeItem(STORAGE_KEY); } catch { /* ignoré */ } };
 
+const ERRORS_EN = {
+  not_enough_coins: 'Not enough QIVA to play. Buy QIVA with π in the shop.',
+  level_locked: 'This level is not unlocked yet.',
+  too_many_attempts: 'Too many attempts. Try again in a few minutes.',
+  too_many_requests: 'Easy there: try again in a minute.',
+  unauthorized: 'Session expired. Please sign in again.',
+  not_enough_questions: 'You have seen every available question in this category. New ones are coming soon!',
+  already_answered: 'This question has already been answered.',
+  game_finished: 'This game is over.',
+  daily_already_played: 'You already played today’s challenge. Come back tomorrow!',
+  bad_request: 'Invalid request.',
+  no_attempts_left: 'No ranked attempts left today. Come back tomorrow!',
+  server_not_configured: 'The server is not configured yet.',
+  pi_verification_failed: 'Pi could not confirm your account.',
+  pi_unreachable: 'Pi is unreachable right now.',
+  pi_already_used: 'This Pi account is already linked to another player.',
+  pi_not_configured: 'Pi payments are not enabled on this server yet.',
+  pi_account_required: 'Sign in with your Pi account to buy coins.',
+  payment_mismatch: 'This payment does not match your order.',
+  payment_not_ready: 'Payment not yet confirmed by Pi. Try again in a moment.',
+  already_paid: 'This order is already paid.',
+  low_balance: 'Insufficient reserve for now. Try again later.',
+  sold_out: 'This chest is sold out for now. Try again later.',
+  sale_disabled: 'The QIVA shop is not open.',
+  insufficient: 'Insufficient QIVA balance.',
+  bad_amount: 'Invalid amount.',
+  invalid_username: 'Invalid username: 3 to 24 characters (letters, digits, _ . -).',
+};
 export async function api(path, { method = 'GET', body, token } = {}) {
   const res = await fetch(path, {
     method,
     headers: {
       ...(body ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      'X-Lang': getLang(),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(ERRORS[data.error] || 'Une erreur est survenue. Réessayez.');
+    const err = new Error((getLang() === 'en' ? ERRORS_EN[data.error] : null) || ERRORS[data.error] || (getLang() === 'en' ? 'Something went wrong. Please try again.' : 'Une erreur est survenue. Réessayez.'));
     err.code = data.error;
     err.status = res.status;
     throw err;

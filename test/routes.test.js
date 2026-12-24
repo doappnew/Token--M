@@ -249,3 +249,32 @@ test('Quiz payant : 1 QIVA par question, refus sans QIVA, la partie va jusqu’a
     t.close();
   } finally { process.env.QUIZ_QIVA = '0'; }
 });
+
+test('catalogue de 60+ questions : une question déjà servie ne revient jamais ; petit catalogue : on recycle les plus anciennes', async () => {
+  const t = await setup();
+  // Petit catalogue (12 questions « afrique ») : après 10 vues, une nouvelle partie reste possible (les plus anciennes reviennent)
+  const small1 = await t.call(t.alice, 'POST', '/api/game/start', { category: 'afrique', mode: 'solo' });
+  assert.equal(small1.status, 201);
+  const sg = t.fake.db.games.find((g) => g.id === small1.body.gameId);
+  sg.question_ids.forEach((id, i) => { if (!t.fake.db.game_answers.find((a) => a.game_id === sg.id && a.question_id === id)) t.fake.db.game_answers.push({ game_id: sg.id, position: i + 1, question_id: id, option_order: [0, 1, 2, 3], served_at: new Date().toISOString() }); });
+  const small2 = await t.call(t.alice, 'POST', '/api/game/start', { category: 'afrique', mode: 'solo' });
+  assert.equal(small2.status, 201);
+  // Grand catalogue : on ajoute 60 questions « histoire », puis la règle devient stricte
+  for (let i = 0; i < 62; i++) t.fake.db.questions.push({ id: uid(), category: 'histoire', level: 'avance', status: 'publiee', question: `h ${i} ?`, options: ['A', 'B', 'C', 'D'], correct_index: 0, explanation: 'e', source_url: 'https://example.org' });
+  const seenIds = new Set();
+  const gid = uid(); t.fake.db.games.push({ id: gid, player_id: t.alice.id, question_ids: [], status: 'terminee', started_at: new Date().toISOString() });
+  for (let round = 0; round < 6; round++) {
+    const { data: ids } = await t.fake.rpc('pick_questions', { p_category: 'histoire', p_player: t.alice.id, p_count: 10 });
+    assert.equal(ids.length, 10);
+    ids.forEach((id, i) => { assert.ok(!seenIds.has(id), 'question revue'); seenIds.add(id); t.fake.db.game_answers.push({ game_id: gid, position: round * 10 + i + 1, question_id: id, option_order: [0, 1, 2, 3], served_at: new Date().toISOString() }); });
+  }
+  assert.equal(seenIds.size, 60);
+  const cats = await t.call(t.alice, 'GET', '/api/game/categories');
+  assert.equal(cats.body.categories.find((c) => c.id === 'histoire').questions, 2);
+  const last = await t.call(t.alice, 'POST', '/api/game/start', { category: 'histoire', mode: 'solo' });
+  assert.equal(last.status, 409);
+  assert.equal(last.body.error, 'not_enough_questions');
+  // Bob n'a rien vu : il joue normalement
+  assert.equal((await t.call(t.bob, 'POST', '/api/game/start', { category: 'histoire', mode: 'solo' })).status, 201);
+  t.close();
+});

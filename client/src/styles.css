@@ -902,3 +902,16 @@ html,body{max-width:100%;overflow-x:hidden}
 .esp-out.esp-wallet { width: auto; border-radius: 999px; padding: 0 12px 0 10px; gap: 6px; display: inline-flex; align-items: center; background: linear-gradient(#ffd54a, #f5a300); color: #1a2a44; font-weight: 800; font-size: 12px; }
 .esp-out.esp-wallet span { white-space: nowrap; }
 @media (max-width: 380px) { .esp-out.esp-wallet span { display: none; } .esp-out.esp-wallet { padding: 0 9px; } }
+
+/* ---- Appel à recharger (fin de partie / QIVA épuisé) ---- */
+.recharge-cta { margin: 16px auto 4px; max-width: 460px; padding: 14px 16px; border-radius: 16px; display: grid; gap: 8px; text-align: center;
+  background: linear-gradient(135deg, rgba(255, 196, 61, .16), rgba(124, 77, 255, .18)); border: 1px solid rgba(255, 196, 61, .45); }
+.recharge-cta b { font-size: 1.05rem; }
+.recharge-cta span { font-size: .92rem; opacity: .9; }
+.gold-btn.glow { position: relative; animation: rechargeGlow 2.2s ease-in-out infinite; }
+@keyframes rechargeGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 196, 61, .55), 0 0 14px rgba(255, 196, 61, .35); }
+  50% { box-shadow: 0 0 0 10px rgba(255, 196, 61, 0), 0 0 26px rgba(255, 196, 61, .6); }
+}
+@media (prefers-reduced-motion: reduce) { .gold-btn.glow { animation: none; } }
+.cs-games { display: block; opacity: .75; font-size: .78rem; margin: 2px 0 6px; }

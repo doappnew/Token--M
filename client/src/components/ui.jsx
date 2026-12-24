@@ -41,18 +41,20 @@ export function useApi(path, token, deps = []) {
 }
 
 export function State({ loading, error, onRetry, children }) {
-  if (loading) return <p className="state" role="status">Chargement…</p>;
+  const { tr } = useLang();
+  if (loading) return <p className="state" role="status">{tr('Chargement…', 'Loading…')}</p>;
   if (error) return (
     <div className="state" role="alert">
       <p>{error}</p>
-      {onRetry && <button className="ghost-btn" onClick={onRetry}>Réessayer</button>}
+      {onRetry && <button className="ghost-btn" onClick={onRetry}>{tr('Réessayer', 'Try again')}</button>}
     </div>
   );
   return children;
 }
 
-export function Board({ players, empty = 'Personne n’est encore classé. Sois le premier !', limit }) {
-  if (!players?.length) return <p className="muted-text">{empty}</p>;
+export function Board({ players, empty, limit }) {
+  const { tr } = useLang();
+  if (!players?.length) return <p className="muted-text">{empty || tr('Personne n’est encore classé. Sois le premier !', 'Nobody is ranked yet. Be the first!')}</p>;
   return (
     <ol className="board">
       {players.slice(0, limit || players.length).map((p) => (
@@ -73,7 +75,7 @@ export function SoonCard({ icon, title, text }) {
       <span aria-hidden="true">{icon}</span>
       <h3>{title}</h3>
       <p>{text}</p>
-      <em className="soon-tag">Bientôt disponible</em>
+      <em className="soon-tag">{useLang().tr('Bientôt disponible', 'Coming soon')}</em>
     </div>
   );
 }

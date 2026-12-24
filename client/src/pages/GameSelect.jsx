@@ -33,13 +33,12 @@ function Promo({ name, fallback, icon, className = '', alt = '', eager = false }
 
 const SLIDES = [
   { name: 'hero', label: 'ORQIVANA', game: null },
-  { name: 'aqua', label: 'Aqua Hunt', game: 'aqua' },
   { name: 'quiz', label: 'Quiz', game: 'quiz' },
-  { name: 'moto', label: 'Moto Rush · bêta', game: 'moto' },
 ];
 
 // Visuel principal : les quatre vidéos défilent toutes seules, une à la fois (la suivante démarre à la fin de la précédente).
 function HeroCarousel({ onChoose }) {
+  const { tr } = useLang();
   const [cur, setCur] = React.useState(0);
   const [seen, setSeen] = React.useState(true);
   const box = useRef(null);
@@ -62,7 +61,7 @@ function HeroCarousel({ onChoose }) {
   const open = () => { if (slide.game) onChoose(slide.game); };
   return (
     <div className="esp-car" ref={box}>
-      <div className="esp-car-stage" onClick={open} role={slide.game ? 'button' : undefined} aria-label={slide.game ? `Jouer à ${slide.label}` : undefined}>
+      <div className="esp-car-stage" onClick={open} role={slide.game ? 'button' : undefined} aria-label={slide.game ? `${slide.label}` : undefined}>
         {SLIDES.map((sl, i) => (
           <video key={sl.name} ref={(el) => { vids.current[i] = el; }} className={i === cur ? 'on' : ''}
             poster={`/assets/promo/${sl.name}.webp`} muted playsInline preload={i === cur || i === (cur + 1) % SLIDES.length ? 'auto' : 'none'}
@@ -74,7 +73,7 @@ function HeroCarousel({ onChoose }) {
         ))}
         <span className="esp-car-label">{slide.label}</span>
       </div>
-      <div className="esp-car-dots" role="tablist" aria-label="Choisir une vidéo">
+      <div className="esp-car-dots" role="tablist" aria-label={tr('Choisir une vidéo', 'Choose a video')}>
         {SLIDES.map((sl, i) => <button key={sl.name} role="tab" aria-selected={i === cur} aria-label={sl.label} className={i === cur ? 'on' : ''} onClick={() => setCur(i)} />)}
       </div>
     </div>
@@ -83,8 +82,8 @@ function HeroCarousel({ onChoose }) {
 
 const CATS = [['culture-generale', 'Culture générale'], ['afrique', 'Afrique'], ['sciences-technologies', 'Sciences'], ['sport', 'Sport'], ['histoire-civilisations', 'Histoire'], ['crypto-web3', 'Crypto & Web3']];
 const STEPS = [
-  ['🎮', 'Joue', 'Quiz ou chasse sous-marine : choisis ton jeu et lance-toi en quelques secondes.', 'Play', 'Quiz, underwater hunt or moto: pick your game and start in seconds.'],
-  ['🪙', 'Gagne des pièces', 'Chaque bonne réponse et chaque capture te rapportent XP et pièces virtuelles.', 'Earn points', 'Every right answer and every catch earns you XP and points.'],
+  ['🎮', 'Joue', 'Choisis une catégorie et lance-toi en quelques secondes.', 'Play', 'Pick a category and start playing in seconds.'],
+  ['🪙', 'Gagne des pièces', 'Chaque bonne réponse te rapporte de l’XP et des points virtuels.', 'Earn points', 'Every right answer earns you XP and virtual points.'],
   ['🏆', 'Progresse', 'Monte de niveau, réussis les défis du jour et grimpe dans les classements.', 'Level up', 'Gain levels, complete daily challenges and climb the rankings.'],
 ];
 
@@ -148,10 +147,10 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
         </div>
       </section>
 
-      <DailyChallenges onChoose={onChoose} />
+      <DailyChallenges onChoose={onChoose} only="quiz" />
 
       <div className="esp-ticker" aria-hidden="true"><div>
-        {[0, 1].map((k) => <span key={k}>★ 2 JEUX &nbsp;•&nbsp; 6 CATÉGORIES &nbsp;•&nbsp; DÉFI DU JOUR &nbsp;•&nbsp; CLASSEMENTS &nbsp;•&nbsp; PLAY • LEARN • WIN &nbsp;•&nbsp;</span>)}
+        {[0, 1].map((k) => <span key={k}>★ QUIZ &nbsp;•&nbsp; 6 CATÉGORIES &nbsp;•&nbsp; DÉFI DU JOUR &nbsp;•&nbsp; CLASSEMENTS &nbsp;•&nbsp; PLAY • LEARN • WIN &nbsp;•&nbsp;</span>)}
       </div></div>
 
       <section className="esp-games" ref={games}>
