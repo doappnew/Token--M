@@ -1057,3 +1057,13 @@ html,body{max-width:100%;overflow-x:hidden}
 .splash .sp-fish.f3 { display: none; }
 .splash .sp-fish.f2 { top: 66%; }
 .sp-spark { display: none; }
+
+/* Catégories : textes resserrés sous la vidéo */
+.esp-cat-art { padding: 12px 12px 0; }
+.esp-cat-video { box-shadow: 0 6px 16px #0008; }
+.esp-cat-body { padding: 8px 16px 14px; gap: 4px; }
+.esp-cat-body small { font-size: .66rem; }
+.esp-cat-body h3 { font-size: 1.25rem; line-height: 1.15; }
+.esp-cat-body p { font-size: .88rem; line-height: 1.3; }
+.esp-cat-body .gold-btn { margin-top: 4px; padding: 8px 16px; font-size: .9rem; }
+.esp-cats { gap: 14px; }
