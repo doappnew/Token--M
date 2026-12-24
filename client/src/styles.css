@@ -1130,3 +1130,15 @@ html,body{max-width:100%;overflow-x:hidden}
 @keyframes cardGlow { 0%, 100% { box-shadow: 0 0 0 transparent; } 30% { box-shadow: 0 0 36px 6px #3de57acc; } }
 @keyframes cardShake { 0%, 100% { transform: translateX(0); } 15% { transform: translateX(-10px); } 35% { transform: translateX(9px); } 55% { transform: translateX(-6px); } 75% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .confetti, .fx-card-win, .fx-card-lose, .fx-card-time, .fx-lose, .fx-time { animation: none; } .fx-badge { animation: none; opacity: 1; } }
+
+/* ---- Accueil version Quiz : fond nuit violet et or, plus de poissons ni de bulles ---- */
+.splash { background: radial-gradient(ellipse at 50% 18%, #5b3bd6 0, #2f1c8f 36%, #170f4f 70%, #0a0724 100%); }
+.splash .sp-rays { background: repeating-conic-gradient(from 0deg at 50% 22%, rgba(255, 214, 90, .13) 0 5deg, transparent 5deg 16deg); }
+.sp-floaters i { position: absolute; bottom: -40px; font-style: normal; font-weight: 900; color: #ffd93a; opacity: 0; text-shadow: 0 0 14px #ffb800aa; animation: spFloat 8s linear infinite; }
+.sp-floaters i:nth-child(3n) { color: #9ee7ff; text-shadow: 0 0 14px #4db3ff99; }
+.sp-floaters i:nth-child(4n) { color: #ff9be8; text-shadow: 0 0 14px #ff6bd699; }
+@keyframes spFloat { 0% { transform: translateY(0) rotate(-8deg); opacity: 0; } 15% { opacity: .75; } 85% { opacity: .55; } 100% { transform: translateY(-110vh) rotate(12deg); opacity: 0; } }
+.splash .sp-cats { background: rgba(10, 6, 50, .45); border-color: rgba(255, 214, 90, .35); }
+.splash .wordmark { text-shadow: 0 4px 0 #3b1f9e, 0 0 26px rgba(255, 214, 90, .45); }
+.splash .sp-hero { filter: drop-shadow(0 14px 26px rgba(10, 4, 60, .75)); }
+@media (prefers-reduced-motion: reduce) { .sp-floaters i { animation: none; opacity: .5; bottom: 30%; } }

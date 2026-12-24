@@ -7,7 +7,7 @@ import { PrivacyBody, TermsBody } from '../pages/Legal.jsx';
 export const TERMS_KEY = 'orq_terms_v1';
 export const termsAccepted = () => { try { return localStorage.getItem(TERMS_KEY) === '1'; } catch { return false; } };
 
-const FISH = ['clownfish', 'blue-tang', 'yellow-tang', 'butterflyfish', 'pufferfish', 'lionfish'];
+const FLOATERS = ['?', '✦', '?', '★', '✦', '?', '★', '✦', '?', '✦'];
 
 // Page de bienvenue : quelques secondes, puis elle disparaît toute seule (ou d'un toucher).
 export function Splash({ onDone }) {
@@ -22,10 +22,9 @@ export function Splash({ onDone }) {
   return (
     <div className={`splash${out ? ' out' : ''}`} onClick={skip} role="presentation">
       <div className="sp-rays" aria-hidden="true" />
-      <div className="sp-bubbles" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 7) * 0.7}s`, width: 8 + (i % 4) * 6, height: 8 + (i % 4) * 6 }} />)}</div>
-      {FISH.map((f, i) => (
-        <img key={f} className={`sp-fish f${i}`} src={`/assets/aqua/${f}.webp`} alt="" aria-hidden="true" draggable="false" />
-      ))}
+      <div className="sp-floaters" aria-hidden="true">
+        {FLOATERS.map((c, i) => <i key={i} style={{ left: `${6 + ((i * 37) % 88)}%`, animationDelay: `${(i % 5) * -1.3}s`, animationDuration: `${7 + (i % 4) * 1.6}s`, fontSize: 16 + (i % 3) * 10 }}>{c}</i>)}
+      </div>
       <div className="sp-card">
         <div className="sp-hero">
           <Img name="mascotte-orqivana" alt="Mascotte ORQIVANA tenant une coupe" width={416} height={415} />
