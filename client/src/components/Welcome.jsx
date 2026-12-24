@@ -4,7 +4,7 @@ import { Img, LangToggle } from './ui.jsx';
 import { useLang } from '../i18n.js';
 import { PrivacyBody, TermsBody } from '../pages/Legal.jsx';
 
-export const TERMS_KEY = 'orq_terms_v1';
+export const TERMS_KEY = 'orq_terms_v2';
 export const termsAccepted = () => { try { return localStorage.getItem(TERMS_KEY) === '1'; } catch { return false; } };
 
 const FLOATERS = ['?', '✦', '?', '★', '✦', '?', '★', '✦', '?', '✦'];
