@@ -294,3 +294,24 @@ test('catalogue de 60+ questions : une question déjà servie ne revient jamais 
   assert.equal((await t.call(t.bob, 'POST', '/api/game/start', { category: 'histoire', mode: 'solo' })).status, 201);
   t.close();
 });
+
+test('le temps d’une question démarre au clic « Question suivante » (une seule fois, jamais pour une question déjà répondue)', async () => {
+  const t = await setup();
+  const s = await t.call(t.alice, 'POST', '/api/game/start', { category: 'crypto', mode: 'solo' });
+  const gameId = s.body.gameId;
+  await t.call(t.alice, 'POST', `/api/game/${gameId}/answer`, { position: 1, choice: displayedCorrect(t.fake, gameId, 1) });
+  // l'explication est lue pendant 10 s : le serveur a déjà envoyé la question 2 il y a 10 s
+  const row = t.fake.db.game_answers.find((a) => a.game_id === gameId && a.position === 2);
+  row.served_at = new Date(Date.now() - 10_000).toISOString();
+  const r1 = await t.call(t.alice, 'POST', `/api/game/${gameId}/ready`, { position: 2 });
+  assert.equal(r1.status, 200); assert.equal(r1.body.seconds, 20); // temps complet, malgré les 10 s de lecture
+  const first = row.served_at;
+  row.served_at = new Date(Date.now() - 10_000).toISOString(); // un second appel ne doit rien redonner
+  const r2 = await t.call(t.alice, 'POST', `/api/game/${gameId}/ready`, { position: 2 });
+  assert.ok(r2.body.seconds <= 10 && r2.body.seconds >= 9, `seconds=${r2.body.seconds}`);
+  assert.notEqual(first, undefined);
+  assert.equal((await t.call(t.alice, 'POST', `/api/game/${gameId}/ready`, { position: 1 })).status, 409); // déjà répondue
+  assert.equal((await t.call(t.alice, 'POST', `/api/game/${gameId}/ready`, { position: 7 })).status, 404);
+  assert.equal((await t.call(t.bob, 'POST', `/api/game/${gameId}/ready`, { position: 2 })).status, 404);
+  t.close();
+});

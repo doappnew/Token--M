@@ -1,6 +1,6 @@
 import {
   CATEGORIES, MODES, PLAY_MODES, DAILY_XP_CAP,
-  judgeAnswer, cheatFlag, scoreForAnswer, xpForAnswer, shuffledOrder, progress, quizTrophies, quizQiva,
+  judgeAnswer, cheatFlag, scoreForAnswer, xpForAnswer, shuffledOrder, progress, quizTrophies, quizQiva, READY_WINDOW_MS,
 } from './rules.js';
 
 const isUuid = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
@@ -141,6 +141,35 @@ export function registerGameRoutes(app, { supabase, requireAuth }) {
     if (first === NOFUNDS) return res.status(409).json({ error: 'not_enough_coins' });
     if (!first) return res.status(500).json({ error: 'database_error' });
     res.status(201).json({ gameId: game.id, mode, lives: cfg.lives, question: first, qivaPerQuestion: quizQiva() });
+  });
+
+  // Le joueur lit l'explication, puis appuie sur « Question suivante » : c'est là que son temps commence.
+  // L'horloge reste celle du serveur. Le redémarrage n'est accepté qu'une fois par question, dans un délai borné,
+  // et seulement tant que la question n'a pas reçu de réponse.
+  app.post('/api/game/:id/ready', requireAuth, async (req, res) => {
+    const gameId = req.params.id;
+    const position = Number(req.body?.position);
+    if (!isUuid(gameId) || !Number.isInteger(position)) return res.status(400).json({ error: 'bad_request' });
+    const { data: game } = await supabase.from('games').select('*').eq('id', gameId).single();
+    if (!game || game.player_id !== req.playerId) return res.status(404).json({ error: 'game_not_found' });
+    if (game.status !== 'en_cours') return res.status(409).json({ error: 'game_finished' });
+    const cfg = MODES[game.mode] || MODES.solo;
+    const { data: row } = await supabase.from('game_answers').select('*').eq('game_id', gameId).eq('position', position).single();
+    if (!row) return res.status(404).json({ error: 'question_not_served' });
+    if (row.answered_at) return res.status(409).json({ error: 'already_answered' });
+    const now = Date.now();
+    let servedMs = new Date(row.served_at).getTime();
+    // Pas de redémarrage en mode chrono (horloge globale), ni deux fois, ni après le délai de lecture
+    if (!cfg.totalSeconds && !row.ready_at && now - servedMs <= READY_WINDOW_MS) {
+      const iso = new Date(now).toISOString();
+      const { data: upd, error: ue } = await supabase.from('game_answers')
+        .update({ served_at: iso, ready_at: iso }).eq('id', row.id).is('answered_at', null).is('ready_at', null).select('id');
+      if (!ue && upd?.length) servedMs = now;
+    }
+    res.json({
+      seconds: Math.max(0, Math.ceil(allowedSeconds(game, cfg, servedMs) - (now - servedMs) / 1000)),
+      clockLeft: cfg.totalSeconds ? Math.max(0, Math.round((new Date(game.started_at).getTime() + cfg.totalSeconds * 1000 - now) / 1000)) : null,
+    });
   });
 
   app.post('/api/game/:id/answer', requireAuth, async (req, res) => {

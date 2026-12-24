@@ -21,6 +21,33 @@ function useCountUp(target, ms = 1100) {
   return v;
 }
 
+
+// Musique de fond douce (fichier « immersive », la plus régulière des pistes fournies). Volume bas, coupée en un clic, mémorisée.
+function useBackgroundMusic() {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem('orq_music') !== 'off'; } catch { return true; } });
+  const el = useRef(null);
+  useEffect(() => {
+    const a = new Audio('/assets/audio/quiz-focus.mp3');
+    a.loop = true; a.volume = 0.22; a.preload = 'auto'; el.current = a;
+    const onVis = () => { if (document.hidden) a.pause(); else if (a.dataset.want === '1') a.play().catch(() => {}); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { document.removeEventListener('visibilitychange', onVis); a.pause(); a.src = ''; el.current = null; };
+  }, []);
+  useEffect(() => {
+    const a = el.current; if (!a) return;
+    a.dataset.want = on ? '1' : '0';
+    if (on) a.play().catch(() => {}); else a.pause();
+  }, [on]);
+  // Certains navigateurs bloquent le son avant un geste : on relance au premier toucher
+  useEffect(() => {
+    const kick = () => { const a = el.current; if (a && a.dataset.want === '1' && a.paused && !document.hidden) a.play().catch(() => {}); };
+    window.addEventListener('pointerdown', kick);
+    return () => window.removeEventListener('pointerdown', kick);
+  }, []);
+  const toggle = () => setOn((v) => { const n = !v; try { localStorage.setItem('orq_music', n ? 'on' : 'off'); } catch { /* sans stockage */ } return n; });
+  return [on, toggle];
+}
+
 const REASONS = { vies: ['Plus de vies', 'No lives left'], temps: ['Temps écoulé', 'Time is up'], questions: ['Toutes les questions jouées', 'All questions played'], qiva: ['Plus de QIVA', 'Out of QIVA'] };
 
 function Result({ result, daily, onHome, onReplay, onRecharge }) {
@@ -85,6 +112,8 @@ export default function Game({ token, category, mode, daily, level, onExit, onFi
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
   const [run, setRun] = useState(0);
+  const [music, toggleMusic] = useBackgroundMusic();
+  const [frac, setFrac] = useState(100);
 
   useEffect(() => {
     let alive = true;
@@ -116,22 +145,33 @@ export default function Game({ token, category, mode, daily, level, onExit, onFi
   // Compte à rebours : simple affichage. Le serveur juge avec sa propre horloge.
   useEffect(() => {
     if (!q || fb) return undefined;
-    const end = Date.now() + q.seconds * 1000;
-    const clockEnd = q.clockLeft != null ? Date.now() + q.clockLeft * 1000 : null;
-    setLeft(q.seconds);
+    const t0 = Date.now();
+    const end = t0 + q.seconds * 1000;
+    const clockEnd = q.clockLeft != null ? t0 + q.clockLeft * 1000 : null;
+    setLeft(q.seconds); setFrac(100);
     const id = setInterval(() => {
-      const remain = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-      setLeft(remain);
+      const ms = Math.max(0, end - Date.now());
+      setLeft(Math.ceil(ms / 1000));
+      setFrac(q.seconds ? (ms / (q.seconds * 1000)) * 100 : 0);
       if (clockEnd) setClock(Math.max(0, Math.ceil((clockEnd - Date.now()) / 1000)));
-      if (remain <= 0) { clearInterval(id); answer(-1); }
-    }, 250);
+      if (ms <= 0) { clearInterval(id); answer(-1); }
+    }, 100);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, fb]);
 
-  function next() {
+  // Le temps de la question suivante ne démarre qu'au clic : le serveur confirme combien de secondes il reste.
+  async function next() {
     if (fb?.finished) { onFinished?.(result); setShowResult(true); return; }
-    setQ(nextRef.current); setFb(null); setPicked(-1);
+    if (busy) return;
+    setBusy(true);
+    let nq = nextRef.current;
+    try {
+      const r = await api(`/api/game/${game.gameId}/ready`, { method: 'POST', token, body: { position: nq.position } });
+      if (Number.isFinite(r.seconds)) nq = { ...nq, seconds: r.seconds, ...(r.clockLeft != null ? { clockLeft: r.clockLeft } : {}) };
+    } catch { /* si la confirmation échoue, on garde le temps annoncé : le serveur reste juge */ }
+    away.current = { ms: 0, since: document.hidden ? Date.now() : null };
+    setQ(nq); setFb(null); setPicked(-1); setBusy(false);
   }
 
   const label = `${daily ? modeLabel('defi_jour', lang) : `${catLabel(category, lang)} · ${modeLabel(mode, lang)}`}`;
@@ -147,11 +187,13 @@ export default function Game({ token, category, mode, daily, level, onExit, onFi
   if (showResult && result) return shell(<Result result={result} daily={daily} onHome={onExit} onReplay={() => setRun((n) => n + 1)} onRecharge={onRecharge} />);
   if (!q) return shell(<p className="state" role="status">{tr('Préparation de la partie…', 'Getting the game ready…')}</p>);
 
-  const pct = q.seconds ? (left / q.seconds) * 100 : 0;
+  const pct = frac;
+  const tclass = pct > 50 ? 't-green' : pct > 25 ? 't-yellow' : 't-red';
   return shell(
     <>
       <div className="quiz-top">
         <button className="ghost-btn" onClick={onExit}>{tr('← Quitter', '← Quit')}</button>
+        <button className="music-btn" onClick={toggleMusic} aria-pressed={music} aria-label={music ? tr('Couper la musique', 'Mute music') : tr('Activer la musique', 'Turn music on')}>{music ? '🔊' : '🔇'}</button>
         <span className="eyebrow">{label.toUpperCase()}</span>
         <b className="hud">
           <span>{tr('Question', 'Question')} {q.position}{q.total ? ` / ${q.total}` : ''}</span>
@@ -161,7 +203,7 @@ export default function Game({ token, category, mode, daily, level, onExit, onFi
           {pts.qiva > 0 && <span>{pts.qiva} QIVA / {tr('question', 'question')}</span>}
         </b>
       </div>
-      <div className="quiz-progress" aria-hidden="true"><i style={{ width: `${fb ? 0 : pct}%`, transition: 'width .25s linear' }} /></div>
+      <div className="quiz-progress" aria-hidden="true"><i className={tclass} style={{ width: `${Math.max(0, Math.min(100, fb && fb.timedOut ? 0 : frac))}%` }} /></div>
 
       <div className={`quiz-card ${cat ? cat.tone : 'violet'}`}>
         <div className="quiz-mascot"><Img name="mascotte-orqivana" alt="" width={230} height={230} /></div>
@@ -172,7 +214,7 @@ export default function Game({ token, category, mode, daily, level, onExit, onFi
               <span>{catLabel(q.category || category, lang)}</span>
               {q.level && <span className={`lvl ${q.level}`}>{{ debutant: tr('Débutant', 'Beginner'), intermediaire: tr('Intermédiaire', 'Intermediate'), avance: tr('Avancé', 'Advanced'), expert: 'Expert' }[q.level] || q.level}</span>}
             </div>
-            {!fb && q.seconds > 0 && <div className={`quiz-ring${left <= 5 ? ' hot' : ''}`} style={{ '--p': `${Math.max(0, Math.min(100, pct))}%` }} aria-label={`${left} s`}><b>{left}</b></div>}
+            {!fb && q.seconds > 0 && <div className={`quiz-ring ${tclass}${pct <= 25 ? ' hot' : ''}`} style={{ '--p': `${Math.max(0, Math.min(100, pct))}%` }} aria-label={`${left} s`}><b>{left}</b></div>}
           </div>
           <span className="eyebrow">{tr('À TOI DE JOUER', 'YOUR TURN')}</span>
           <h1>{q.question}</h1>

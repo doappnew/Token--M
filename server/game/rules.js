@@ -3,15 +3,16 @@ export const LEVELS = ['debutant', 'intermediaire', 'avance', 'expert'];
 export const CATEGORIES = ['culture', 'afrique', 'sciences', 'sport', 'histoire', 'crypto'];
 export const XP_PER_CORRECT = { debutant: 10, intermediaire: 15, avance: 20, expert: 30 };
 export const DAILY_XP_CAP = 600;
-export const GRACE_MS = 2500; // marge pour la latence du réseau
+export const GRACE_MS = 2500;
+export const READY_WINDOW_MS = 45_000; // délai maximal pour lire l'explication avant de lancer la question suivante // marge pour la latence du réseau
 
 // Réglages par mode. Les temps courts rendent la recherche sur un second appareil peu rentable.
 export const MODES = {
-  solo:   { count: 10, seconds: 15, lives: null, totalSeconds: null },
+  solo:   { count: 10, seconds: 20, lives: null, totalSeconds: null },
   chrono: { count: 30, seconds: 10, lives: null, totalSeconds: 60 },
   survie: { count: 30, seconds: 10, lives: 3, totalSeconds: null },
   // Défi du jour : mêmes 10 questions pour tous, une tentative par jour, XP doublée (plafond quotidien inchangé)
-  defi_jour: { count: 10, seconds: 15, lives: null, totalSeconds: null, xpMultiplier: 2 },
+  defi_jour: { count: 10, seconds: 20, lives: null, totalSeconds: null, xpMultiplier: 2 },
 };
 export const MODE_IDS = Object.keys(MODES);
 export const PLAY_MODES = ['solo', 'chrono', 'survie']; // modes lancés depuis une catégorie
