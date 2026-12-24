@@ -190,7 +190,7 @@ export function registerQivaRoutes(app, { supabase, requireAuth, reserve, loadSd
       const c = cfg();
       const { data: w } = await supabase.from('qiva_wallets').select('address').eq('player_id', req.playerId).maybeSingle();
       const { data: wd } = await supabase.from('qiva_withdrawals').select('id, amount, status, tx_hash, created_at').eq('player_id', req.playerId).order('created_at', { ascending: false }).limit(10);
-      const { data: led } = await supabase.from('qiva_ledger').select('delta, kind, created_at').eq('player_id', req.playerId).order('created_at', { ascending: false }).limit(10);
+      const { data: led } = await supabase.from('qiva_ledger').select('delta, kind, created_at').eq('player_id', req.playerId).order('created_at', { ascending: false }).limit(20);
       let issuer = null;
       if (process.env.PI_TESTNET_DISTRIBUTOR_SECRET) { try { issuer = (await loadTokenKeys(loadSdk)).issuer.publicKey(); } catch { /* ignoré */ } }
       res.json({ code: tokenCode(), network: process.env.QIVA_MODE === 'internal' ? 'internal' : 'testnet', issuer, balance: await balanceOf(req.playerId), address: w?.address || null, minWithdraw: c.minWithdraw, dailyWithdraw: c.dailyWithdraw, withdrawals: wd || [], earnings: led || [] });
