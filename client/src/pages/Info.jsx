@@ -15,10 +15,10 @@ export function Friends() {
 export function Help() {
   const { tr } = useLang();
   const items = [
-    ['1', tr('Choisis une catégorie', 'Pick a category'), tr('Six univers : culture générale, Afrique, sciences, sport, histoire et crypto / blockchain.', 'Six worlds: general knowledge, Africa, science, sport, history and crypto / blockchain.')],
-    ['2', tr('Réponds avant la fin du temps', 'Answer before time runs out'), tr('Solo : 15 s par question. Chrono : 60 s au total. Survie : 3 vies, 10 s par question. Le chronomètre officiel est celui du serveur.', 'Solo: 15 s per question. Timed: 60 s in total. Survival: 3 lives, 10 s per question. The official clock is the server’s.')],
-    ['3', tr('Apprends à chaque réponse', 'Learn from every answer'), tr('Après chaque question, une explication et une source te permettent de vérifier et de comprendre.', 'After each question, an explanation and a source let you check and understand.')],
-    ['4', tr('Gagne de l’XP', 'Earn XP'), tr('10 à 30 XP par bonne réponse selon la difficulté, jusqu’à 600 XP par jour. Le défi du jour double l’XP gagnée.', '10 to 30 XP per correct answer depending on difficulty, up to 600 XP per day. The daily challenge doubles the XP earned.')],
+    ['1', tr('Choisis une catégorie', 'Pick a category'), tr('Six univers : culture générale, Afrique, sciences, sport, histoire et crypto / blockchain.', 'Six universes: general knowledge, Africa, science, sport, history and crypto / blockchain.')],
+    ['2', tr('Réponds avant la fin du temps', 'Answer before time runs out'), tr('Solo : 15 s par question. Chrono : 60 s au total. Survie : 3 vies, 10 s par question. Le chronomètre officiel est celui du serveur.', 'Solo: 15 s per question. Timer: 60 s in total. Survival: 3 lives, 10 s per question. The official clock is the server’s.')],
+    ['3', tr('Apprends à chaque réponse', 'Learn with every answer'), tr('Après chaque question, une explication et une source te permettent de vérifier et de comprendre.', 'After each question, an explanation and a source let you check and understand.')],
+    ['4', tr('Progresse en XP', 'Progress with XP'), tr('10 à 30 XP par bonne réponse selon la difficulté, jusqu’à 600 XP par jour. Le défi du jour double l’XP obtenue. Les questions coûtent du QIVA, l’essence du jeu.', '10 to 30 XP per right answer depending on difficulty, up to 600 XP per day. The daily challenge doubles the XP. Questions cost QIVA, the game fuel.')],
     ['5', tr('Joue gratuitement, recharge si tu veux', 'Play free, top up if you want'), tr('Le défi du jour est gratuit. Pour les catégories, chaque question coûte 1 QIVA, une essence de jeu que tu achètes avec Pi. Le QIVA n’a aucune valeur monétaire.', 'The daily challenge is free. In the categories each question costs 1 QIVA, a game fuel you buy with Pi. QIVA has no monetary value.')],
   ];
   return (
@@ -29,26 +29,26 @@ export function Help() {
       </div>
       <div className="panel" style={{ marginTop: 13 }}>
         <h3>{tr('Bon à savoir', 'Good to know')}</h3>
-        <p className="muted-text">{tr('Les questions de crypto sont éducatives : aucune prédiction de prix, aucun conseil d’investissement. Les XP, le QIVA et les récompenses n’ont aucune valeur financière : ce n’est pas un jeu d’argent, le classement récompense uniquement le savoir.', 'Crypto questions are educational: no price predictions, no investment advice. XP, QIVA and rewards have no financial value: this is not a gambling game, rankings reward knowledge only.')}</p>
+        <p className="muted-text">{tr('Pas de jeu d’argent : le QIVA est de l’essence de jeu, achetée en π, qui ne se retire pas et ne s’échange pas. Les défis du jour donnent de l’essence de jeu, jamais d’argent. Les questions de crypto sont éducatives : aucune prédiction de prix, aucun conseil d’investissement. Les XP et les récompenses n’ont aucune valeur financière.', 'No gambling: QIVA is game fuel, bought with π, that cannot be withdrawn or exchanged. The daily challenges give game fuel, never money. The crypto questions are educational: no price prediction, no investment advice. XP and rewards have no financial value.')}</p>
       </div>
     </section>
   );
 }
 
 export function Settings({ token, player, setPlayer, onLogout, onSwitchGame }) {
-  const { lang, tr } = useLang();
+  const { tr, lang } = useLang();
   return (
     <section className="content-page">
-      <div className="page-heading"><span className="eyebrow">{tr('PERSONNALISATION', 'PERSONALIZE')}</span><h1>{tr('Paramètres', 'Settings')}</h1></div>
+      <div className="page-heading"><span className="eyebrow">{tr('PERSONNALISATION', 'PERSONALIZATION')}</span><h1>{tr('Paramètres', 'Settings')}</h1></div>
       <div className="panel settings-list">
         <div><b>{tr('Pseudo', 'Username')}</b><span>{player.username}</span></div>
         <div><b>{tr('Compte Pi', 'Pi account')}</b><span>{tr('Connecté', 'Connected')}</span></div>
-        <div><b>{tr('Langue', 'Language')}</b><span><button className="ghost-btn" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')}>{lang === 'en' ? 'English → Français' : 'Français → English'}</button></span></div>
+        <div><b>{tr('Langue', 'Language')}</b><span>{lang === 'en' ? 'English' : 'Français'} · <button className="ghost-btn" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')}>{lang === 'en' ? 'Français' : 'English'}</button></span></div>
         <div><b>Notifications</b><span>{tr('Bientôt disponible', 'Coming soon')}</span></div>
       </div>
       <p className="muted-text center"><a href="/privacy">{tr('Confidentialité', 'Privacy')}</a> · <a href="/terms">{tr('Conditions d’utilisation', 'Terms of use')}</a></p>
-      {onSwitchGame && <button className="ghost-btn wide" onClick={onSwitchGame}>{tr('▦ Changer de jeu', '▦ Switch game')}</button>}
-      <button className="ghost-btn wide" onClick={onLogout}>{tr('Se déconnecter', 'Log out')}</button>
+      {onSwitchGame && <button className="ghost-btn wide" onClick={onSwitchGame}>▦ {tr('Changer de jeu', 'Switch game')}</button>}
+      <button className="ghost-btn wide" onClick={onLogout}>{tr('Se déconnecter', 'Sign out')}</button>
     </section>
   );
 }

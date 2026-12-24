@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { APP_NAME, APP_TAGLINE, asset } from '../brand.js';
+import { APP_NAME, taglineFor, asset } from '../brand.js';
 import { useLang, setLang } from '../i18n.js';
 
 export const Img = ({ name, alt = '', className, width, height }) => (
@@ -8,10 +8,11 @@ export const Img = ({ name, alt = '', className, width, height }) => (
 );
 
 export function Logo({ onClick }) {
+  const { lang, tr } = useLang();
   return (
-    <button className="brand" onClick={onClick} aria-label={`${APP_NAME}, accueil`}>
+    <button className="brand" onClick={onClick} aria-label={`${APP_NAME}, ${tr('accueil', 'home')}`}>
       <img className="brand-logo" src="/assets/logo-orqivana-rond.webp" alt="" width="44" height="44" style={{ width: 44, height: 44, borderRadius: "50%", flex: 'none' }} />
-      <span>{APP_NAME}<small>{APP_TAGLINE}</small></span>
+      <span>{APP_NAME}<small>{taglineFor(lang)}</small></span>
     </button>
   );
 }
@@ -53,7 +54,7 @@ export function State({ loading, error, onRetry, children }) {
 }
 
 export function Board({ players, empty, limit }) {
-  const { tr } = useLang();
+  const { tr, loc } = useLang();
   if (!players?.length) return <p className="muted-text">{empty || tr('Personne n’est encore classé. Sois le premier !', 'Nobody is ranked yet. Be the first!')}</p>;
   return (
     <ol className="board">
@@ -61,8 +62,8 @@ export function Board({ players, empty, limit }) {
         <li key={p.rank} className={p.me ? 'me' : ''}>
           <b className="rank-number">{p.rank}</b>
           <span className="avatar-dot" aria-hidden="true">{p.username.slice(0, 1).toUpperCase()}</span>
-          <span className="who">{p.username}{p.me && <em> (toi)</em>}<small>Niveau {p.level}</small></span>
-          <strong>{p.xp.toLocaleString('fr-FR')} XP</strong>
+          <span className="who">{p.username}{p.me && <em> ({tr('toi', 'you')})</em>}<small>{tr('Niveau', 'Level')} {p.level}</small></span>
+          <strong>{p.xp.toLocaleString(loc)} XP</strong>
         </li>
       ))}
     </ol>
@@ -70,12 +71,13 @@ export function Board({ players, empty, limit }) {
 }
 
 export function SoonCard({ icon, title, text }) {
+  const { tr } = useLang();
   return (
     <div className="panel empty-state">
       <span aria-hidden="true">{icon}</span>
       <h3>{title}</h3>
       <p>{text}</p>
-      <em className="soon-tag">{useLang().tr('Bientôt disponible', 'Coming soon')}</em>
+      <em className="soon-tag">{tr('Bientôt disponible', 'Coming soon')}</em>
     </div>
   );
 }

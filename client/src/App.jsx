@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { api, readToken, saveToken } from './api.js';
+import { api, readToken, saveToken, errText } from './api.js';
 import Auth from './components/Auth.jsx';
 import { Splash, TermsGate, termsAccepted } from './components/Welcome.jsx';
 import Game from './components/Game.jsx';
@@ -50,7 +50,7 @@ export default function App() {
     api('/api/me', { token })
       .then((d) => setPlayer(d.player))
       .catch((e) => {
-        if (e.status === 401 || e.status === 404) { saveToken(''); setToken(''); setBootError('Session expirée. Reconnecte-toi.'); }
+        if (e.status === 401 || e.status === 404) { saveToken(''); setToken(''); setBootError(errText('unauthorized')); }
         else setBootError(e.message);
       });
     refreshProgress();

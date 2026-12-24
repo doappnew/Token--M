@@ -4,7 +4,8 @@ import { useLang } from '../i18n.js';
 import { LangToggle } from '../components/ui.jsx';
 
 // Adresse de contact affichée sur les pages légales. À renseigner avant le lancement public.
-export const CONTACT_EMAIL = '';
+export const PUBLISHER = ''; // nom de l'éditeur : à renseigner
+export const CONTACT_EMAIL = ''; // e-mail de contact : à renseigner
 
 function Wrap({ title, children }) {
   const { tr } = useLang();
@@ -15,6 +16,7 @@ function Wrap({ title, children }) {
       <div className="panel legal-body">
         <p className="muted-text">{tr('Dernière mise à jour : 24 décembre 2026', 'Last updated: December 24, 2026')}</p>
         {children}
+        {PUBLISHER && <p>{tr('Éditeur', 'Publisher')} : {PUBLISHER}</p>}
         {CONTACT_EMAIL && <p>Contact : {CONTACT_EMAIL}</p>}
         <p><a href="/privacy">{tr('Confidentialité', 'Privacy')}</a> · <a href="/terms">{tr('Conditions d’utilisation', 'Terms of use')}</a> · <a href="/">{tr('Retour à l’application', 'Back to the app')}</a></p>
       </div>

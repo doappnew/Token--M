@@ -1,11 +1,11 @@
 import ChestShop from '../components/ChestShop.jsx';
 import React, { useRef, useState } from 'react';
-import { CATEGORY_IDS, CATEGORIES, MODES, countdown, catLabel, catDesc, modeLabel, modeHint, rankLabel } from '../brand.js';
+import { CATEGORY_IDS, CATEGORIES, MODES, catLabel, catDesc, modeLabel, modeHint, countdownLang } from '../brand.js';
 import { useLang } from '../i18n.js';
 import { Board, Img, State, XpBar, useApi } from '../components/ui.jsx';
 
 export default function Home({ token, progress, go, onPlay, onDaily, scrollToCategories, scrollToShop }) {
-  const { lang, tr } = useLang();
+  const { tr, lang } = useLang();
   const [mode, setMode] = useState('solo');
   const catRef = useRef(null);
   const cats = useApi('/api/game/categories', token);
@@ -13,7 +13,7 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
   const board = useApi('/api/game/leaderboard', token);
   const rewards = useApi('/api/game/rewards', token);
 
-  React.useEffect(() => { if (scrollToShop) setTimeout(() => document.getElementById('qiva-shop')?.scrollIntoView({ behavior: 'smooth' }), 150); }, [scrollToShop]);
+  React.useEffect(() => { if (scrollToShop) setTimeout(() => document.getElementById('qiva-shop')?.scrollIntoView({ behavior: 'smooth' }), 200); }, [scrollToShop]);
   React.useEffect(() => { if (scrollToCategories) catRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [scrollToCategories]);
 
   const count = (id) => cats.data?.categories.find((c) => c.id === id)?.questions ?? 0;
@@ -28,20 +28,20 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
         <div className="mascot-panel">
           <div className="mascot-glow" />
           <Img name="mascotte-orqivana" alt={tr('Mascotte officielle ORQIVANA', 'Official ORQIVANA mascot')} width={416} height={415} />
-          <div className="mascot-caption"><span>{tr('TON UNIVERS DE JEU', 'YOUR GAME UNIVERSE')}</span><b>{tr(<>Apprends. Progresse.<br />Dépasse-toi.</>, <>Learn. Progress.<br />Surpass yourself.</>)}</b></div>
+          <div className="mascot-caption"><span>{tr('TON UNIVERS DE JEU', 'YOUR GAME UNIVERSE')}</span><b>{tr(<>Apprends. Progresse.<br />Dépasse-toi.</>, <>Learn. Progress.<br />Beat yourself.</>)}</b></div>
         </div>
 
         <div className="daily-card">
           <div className="daily-copy">
-            <span className="eyebrow">{tr('✦ TON RENDEZ-VOUS DU JOUR', '✦ YOUR DAILY APPOINTMENT')}</span>
+            <span className="eyebrow">✦ {tr('TON RENDEZ-VOUS DU JOUR', 'YOUR DAILY DATE')}</span>
             <h1>{tr(<>Défi <strong>quotidien</strong></>, <>Daily <strong>challenge</strong></>)}</h1>
-            <p>{tr(<>Réponds à {d?.questions ?? 10} questions : les mêmes pour tous les joueurs. <b>XP ×{d?.xpMultiplier ?? 2}</b> aujourd’hui.</>, <>Answer {d?.questions ?? 10} questions: the same for every player. <b>XP ×{d?.xpMultiplier ?? 2}</b> today.</>)}</p>
+            <p>{tr(`Réponds à ${d?.questions ?? 10} questions : les mêmes pour tous les joueurs.`, `Answer ${d?.questions ?? 10} questions: the same for every player.`)} <b>XP ×{d?.xpMultiplier ?? 2}</b> {tr('aujourd’hui', 'today')}.</p>
             <State loading={daily.loading} error={daily.error} onRetry={daily.reload}>
               {d && (
                 <>
-                  <div className="timer">◷ {tr('Se renouvelle dans', 'Resets in')} {countdown(d.resetsInSeconds)}</div>
+                  <div className="timer">◷ {tr('Se renouvelle dans', 'Renews in')} {countdownLang(d.resetsInSeconds, lang)}</div>
                   {d.finished ? (
-                    <div className="daily-done">{tr(`Défi terminé · score ${d.score}. Reviens demain !`, `Challenge complete · score ${d.score}. Come back tomorrow!`)}</div>
+                    <div className="daily-done">{tr('Défi terminé · score', 'Challenge finished · score')} {d.score}. {tr('Reviens demain !', 'Come back tomorrow!')}</div>
                   ) : d.played ? (
                     <div className="daily-done">{tr('Tentative déjà utilisée aujourd’hui. Reviens demain !', 'Attempt already used today. Come back tomorrow!')}</div>
                   ) : (
@@ -55,7 +55,7 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
         </div>
 
         <div className="leader-card">
-          <div className="section-head"><h3>{tr('🏆 Top joueurs', '🏆 Top players')}</h3><button onClick={() => go('rankings')}>{tr('Voir plus ›', 'See more ›')}</button></div>
+          <div className="section-head"><h3>🏆 {tr('Top joueurs', 'Top players')}</h3><button onClick={() => go('rankings')}>{tr('Voir plus ›', 'See more ›')}</button></div>
           <State loading={board.loading} error={board.error} onRetry={board.reload}>
             <Board players={board.data?.players} limit={3} />
           </State>
@@ -66,7 +66,7 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
 
       <section className="section-block" ref={catRef}>
         <div className="section-head">
-          <div><span className="eyebrow">{tr('EXPLORE TON SAVOIR', 'EXPLORE YOUR KNOWLEDGE')}</span><h2>{tr('Choisis ta catégorie', 'Choose your category')}</h2></div>
+          <div><span className="eyebrow">{tr('EXPLORE TON SAVOIR', 'EXPLORE YOUR KNOWLEDGE')}</span><h2>{tr('Choisis ta catégorie', 'Pick your category')}</h2></div>
           <span className="muted">{tr('Mode', 'Mode')} : {modeLabel(mode, lang)}</span>
         </div>
         <State loading={cats.loading} error={cats.error} onRetry={cats.reload}>
@@ -79,7 +79,7 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
                 <button key={id} className={`category-card ${c.tone}`} disabled={!ready} onClick={() => onPlay(id, mode)}>
                   <Img name={c.img} width={200} height={190} />
                   <b>{catLabel(id, lang)}</b>
-                  <small>{ready ? catDesc(id, lang) : tr('Questions en préparation', 'Questions coming soon')}</small>
+                  <small>{ready ? catDesc(id, lang) : tr('Questions en préparation', 'Questions in preparation')}</small>
                   <span className="card-cta">{ready ? <>{tr('Jouer', 'Play')} <i>➜</i></> : tr('Bientôt', 'Soon')}</span>
                   {ready && <em className="count">{n} {tr('questions', 'questions')}</em>}
                 </button>
@@ -91,7 +91,7 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
 
       <section className="lower-grid">
         <div className="panel modes-panel">
-          <div className="section-head"><h3>{tr('🎮 Modes de jeu', '🎮 Game modes')}</h3><small>{tr('Choisis ton expérience', 'Pick your experience')}</small></div>
+          <div className="section-head"><h3>🎮 {tr('Modes de jeu', 'Game modes')}</h3><small>{tr('Choisis ton expérience', 'Choose your experience')}</small></div>
           <div className="mode-list" role="group" aria-label={tr('Mode de jeu', 'Game mode')}>
             {MODES.map((m) => (
               <button key={m.id} className={`mode-chip ${m.tone} ${mode === m.id ? 'on' : ''}`} disabled={m.soon} aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>
@@ -102,19 +102,19 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
         </div>
 
         <div className="panel progress-panel">
-          <div className="section-head"><h3>{tr('📊 Ma progression', '📊 My progress')}</h3><span className="muted">{tr('Niveau', 'Level')} {progress?.level ?? 1} · {rankLabel(progress?.rank ?? 'Débutant', lang)}</span></div>
+          <div className="section-head"><h3>📊 {tr('Ma progression', 'My progress')}</h3><span className="muted">{tr('Niveau', 'Level')} {progress?.level ?? 1} · {progress?.rank ?? tr('Débutant', 'Beginner')}</span></div>
           <div className="progress-row">
             <div className="grow"><XpBar p={progress} label={false} /></div>
             <b>{pct}%</b>
             <Img name="badge-expert" alt="" width={65} height={65} />
           </div>
-          <small>{tr('Vers le niveau', 'To level')} {(progress?.level ?? 1) + 1} : {tr('encore', 'just')} <b>{progress ? progress.xpNeeded - progress.xpInLevel : '…'} XP</b>{lang === 'en' ? ' to go' : ''}</small>
+          <small>{tr('Vers le niveau', 'Towards level')} {(progress?.level ?? 1) + 1} : {tr('encore', 'still')} <b>{progress ? progress.xpNeeded - progress.xpInLevel : '…'} XP</b></small>
         </div>
 
         <div className="panel reward-panel">
           <div>
-            <h3>{tr('🎁 Mes récompenses', '🎁 My rewards')}</h3>
-            <p>{rewards.data ? tr(`${earned} / ${total} récompenses débloquées.`, `${earned} / ${total} rewards unlocked.`) : tr('Tes trophées et badges.', 'Your trophies and badges.')}</p>
+            <h3>🎁 {tr('Mes récompenses', 'My rewards')}</h3>
+            <p>{rewards.data ? `${earned} / ${total} ${tr('récompenses débloquées.', 'rewards unlocked.')}` : tr('Tes trophées et badges.', 'Your trophies and badges.')}</p>
             <button className="gold-btn small" onClick={() => go('rewards')}>{tr('Voir mes récompenses', 'See my rewards')}</button>
           </div>
           <Img name="trophee-or" alt="" width={95} height={95} />
