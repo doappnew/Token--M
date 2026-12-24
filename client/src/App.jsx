@@ -32,6 +32,7 @@ export default function App() {
   const [focusCats, setFocusCats] = useState(0);
   const [focusShop, setFocusShop] = useState(0);
   const [bootError, setBootError] = useState('');
+  const [showLogin, setShowLogin] = useState(false); // vitrine marketing d'abord, connexion Pi ensuite
   const [stage, setStage] = useState('splash'); // splash → terms (une seule fois) → app
 
   useEffect(() => {
@@ -58,7 +59,7 @@ export default function App() {
   }, [token, refreshProgress]);
 
   const open = (data) => { saveToken(data.token); setToken(data.token); setPlayer(data.player); setPage('home'); };
-  const logout = () => { saveToken(''); setToken(''); setPlayer(null); setProgress(null); setPlaying(null); setGame(null); setPage('home'); };
+  const logout = () => { saveToken(''); setToken(''); setPlayer(null); setProgress(null); setPlaying(null); setGame(null); setPage('home'); setShowLogin(false); };
   const go = (id) => {
     if (id === 'games') { setGame(null); setInGame(false); setOpenDaily(false); setPage('home'); window.scrollTo?.(0, 0); return; }
     if (id === 'wallet' && (game === 'moto' || game === 'aqua')) { setPage('rewards'); window.scrollTo?.(0, 0); return; }
@@ -71,6 +72,7 @@ export default function App() {
 
   if (stage === 'splash') return <Splash onDone={() => setStage(termsAccepted() ? 'app' : 'terms')} />;
   if (stage === 'terms') return <TermsGate onAccept={() => setStage('app')} />;
+  if (!token && !showLogin) return <GameSelect guest onStart={() => setShowLogin(true)} onChoose={() => setShowLogin(true)} />;
   if (!token) return <Auth onOpen={open} server={server} />;
   if (!player) {
     return (
@@ -107,6 +109,7 @@ export default function App() {
         category={playing.category}
         mode={playing.mode}
         daily={playing.daily}
+        level={playing.level}
         onFinished={refreshProgress}
         onRecharge={() => { setPlaying(null); setPage('home'); setFocusShop((n) => n + 1); }}
         onExit={() => { setPlaying(null); refreshProgress(); }}
@@ -116,7 +119,7 @@ export default function App() {
 
   const pages = {
     home: <Home token={token} progress={progress} go={go} scrollToCategories={focusCats} scrollToShop={focusShop}
-      onPlay={(category, mode) => setPlaying({ category, mode })} onDaily={() => setPlaying({ daily: true })} />,
+      onPlay={(category, mode) => setPlaying({ category, mode })} onDaily={(level) => setPlaying({ daily: true, level: typeof level === 'string' ? level : undefined })} />,
     rankings: <Rankings token={token} />,
     rewards: <Rewards token={token} />,
     missions: <Missions token={token} />,

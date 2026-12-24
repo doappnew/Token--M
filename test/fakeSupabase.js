@@ -22,7 +22,7 @@ export function createFake(seed = {}) {
             row.started_at = row.started_at || new Date().toISOString();
             row.status = 'en_cours'; row.score = 0; row.correct_count = 0; row.xp_earned = 0; row.finished_at = null;
             const day = row.started_at.slice(0, 10);
-            if (row.mode === 'defi_jour' && rows.some((g) => g.player_id === row.player_id && g.mode === 'defi_jour' && g.started_at.slice(0, 10) === day)) {
+            if (row.mode === 'defi_jour' && rows.some((g) => g.player_id === row.player_id && g.mode === 'defi_jour' && (g.level ?? 'mixte') === (row.level ?? 'mixte') && g.started_at.slice(0, 10) === day)) {
               return { data: null, error: { code: '23505', message: 'games_one_daily_per_day' } };
             }
           }
@@ -36,7 +36,7 @@ export function createFake(seed = {}) {
             row.id = crypto.randomUUID(); row.status = 'active'; row.started_at = row.started_at || new Date().toISOString();
           }
           if (table === 'pi_orders') { row.id = crypto.randomUUID(); row.status = 'created'; row.payment_id = null; }
-          if (table === 'daily_challenges' && rows.some((d) => d.challenge_date === row.challenge_date)) {
+          if (table === 'daily_challenges' && rows.some((d) => d.challenge_date === row.challenge_date && (d.level ?? 'mixte') === (row.level ?? 'mixte'))) {
             return { data: null, error: { code: '23505', message: 'duplicate' } };
           }
           rows.push(row); inserted.push(row);

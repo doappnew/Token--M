@@ -57,7 +57,7 @@ function Result({ result, daily, onHome, onReplay, onRecharge }) {
   );
 }
 
-export default function Game({ token, category, mode, daily, onExit, onFinished, onRecharge }) {
+export default function Game({ token, category, mode, daily, level, onExit, onFinished, onRecharge }) {
   const { tr, lang } = useLang();
   const cat = category ? CATEGORIES[category] : null;
   const [game, setGame] = useState(null);
@@ -90,14 +90,14 @@ export default function Game({ token, category, mode, daily, onExit, onFinished,
     let alive = true;
     setGame(null); setQ(null); setFb(null); setPicked(-1); setResult(null); setShowResult(false); setError('');
     const req = daily
-      ? api('/api/game/daily/start', { method: 'POST', token })
+      ? api('/api/game/daily/start', { method: 'POST', token, body: level ? { level } : undefined })
       : api('/api/game/start', { method: 'POST', token, body: { category, mode } });
     req.then((d) => {
       if (!alive) return;
       setGame({ gameId: d.gameId }); setQ(d.question); setLives(d.lives); setClock(d.question.clockLeft); setPts({ score: 0, trophies: 0, qiva: d.qivaPerQuestion || 0 });
     }).catch((e) => { if (alive) { setError(e.message); setErrorCode(e.code || ''); } });
     return () => { alive = false; };
-  }, [category, mode, daily, token, run]);
+  }, [category, mode, daily, level, token, run]);
 
   async function answer(choice) {
     if (!game || !q || fb || busy) return;
@@ -166,7 +166,15 @@ export default function Game({ token, category, mode, daily, onExit, onFinished,
       <div className={`quiz-card ${cat ? cat.tone : 'violet'}`}>
         <div className="quiz-mascot"><Img name="mascotte-orqivana" alt="" width={230} height={230} /></div>
         <div className="quiz-content">
-          <span className="eyebrow">{tr('À TOI DE JOUER', 'YOUR TURN')} · {fb ? '' : `${left} s`}</span>
+          <div className="quiz-head">
+            {(q.category || category) && CATEGORIES[q.category || category] && <img className="quiz-emblem" src={`/assets/${CATEGORIES[q.category || category].img}.webp`} alt="" draggable="false" />}
+            <div className="quiz-chips">
+              <span>{catLabel(q.category || category, lang)}</span>
+              {q.level && <span className={`lvl ${q.level}`}>{{ debutant: tr('Débutant', 'Beginner'), intermediaire: tr('Intermédiaire', 'Intermediate'), avance: tr('Avancé', 'Advanced'), expert: 'Expert' }[q.level] || q.level}</span>}
+            </div>
+            {!fb && q.seconds > 0 && <div className={`quiz-ring${left <= 5 ? ' hot' : ''}`} style={{ '--p': `${Math.max(0, Math.min(100, pct))}%` }} aria-label={`${left} s`}><b>{left}</b></div>}
+          </div>
+          <span className="eyebrow">{tr('À TOI DE JOUER', 'YOUR TURN')}</span>
           <h1>{q.question}</h1>
           <div className="answer-grid">
             {q.options.map((text, i) => {

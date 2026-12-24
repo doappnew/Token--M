@@ -24,7 +24,7 @@ export default function ChestShop({ token, onCoins }) {
         <h2>⚡ {tr('Essence QIVA', 'QIVA fuel')}</h2>
         {bal !== null && <span className="cs-bal">{tr('Solde', 'Balance')} : <b>{bal.toLocaleString(loc)}</b> QIVA</span>}
       </div>
-      <small className="muted">{tr('Le QIVA est l’essence du jeu : tu l’achètes en π, puis tu joues avec. Chaque tir, chaque question ou chaque course coûte du QIVA. Le QIVA n’est ni retirable ni échangeable : ce n’est pas de l’argent.', 'QIVA is the game fuel: you buy it with π, then play with it. Each shot, question or race costs QIVA. QIVA cannot be withdrawn or exchanged: it is not money.')}</small>
+      <small className="muted">{tr('Le QIVA est l’essence du jeu : 1 question = 1 QIVA. Le défi du jour est gratuit. Le QIVA ne se retire pas et n’a aucune valeur monétaire.', 'QIVA is the game’s fuel: 1 question = 1 QIVA. The daily challenge is free. QIVA cannot be withdrawn and has no monetary value.')}</small>
       {note && <p className="okmsg">{note}</p>}
       <QivaShop token={token} onChange={load} />
     </section>

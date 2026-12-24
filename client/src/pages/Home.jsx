@@ -10,6 +10,7 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
   const catRef = useRef(null);
   const cats = useApi('/api/game/categories', token);
   const daily = useApi('/api/game/daily', token);
+  const lvls = useApi('/api/game/daily/levels', token);
   const board = useApi('/api/game/leaderboard', token);
   const rewards = useApi('/api/game/rewards', token);
 
@@ -54,6 +55,23 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
           <Img name="trophee-or" alt="" width={364} height={385} />
         </div>
 
+        <div className="dlv" aria-label={tr('Défis du jour par niveau', 'Daily challenges by level')}>
+          <h3>🎯 {tr('Défis du jour par niveau', 'Daily challenges by level')}</h3>
+          <div className="dlv-row">
+            {[['debutant', '🌱', 'Débutant', 'Beginner'], ['intermediaire', '🔥', 'Intermédiaire', 'Intermediate'], ['avance', '⚔️', 'Avancé', 'Advanced'], ['expert', '👑', 'Expert', 'Expert']].map(([id, ic, fr, en]) => {
+              const s = lvls.data?.levels?.[id];
+              const done = s?.played;
+              const off = s && !s.available;
+              return (
+                <button key={id} className={`dlv-card${done ? ' done' : ''}${off ? ' off' : ''}`} disabled={!s || done || off} onClick={() => onDaily(id)}>
+                  <span aria-hidden="true">{ic}</span><b>{tr(fr, en)}</b>
+                  <small>{done ? (s.finished ? `${tr('Score', 'Score')} ${s.score}` : tr('Commencé', 'Started')) : off ? tr('Bientôt', 'Soon') : tr('10 questions · gratuit', '10 questions · free')}</small>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="leader-card">
           <div className="section-head"><h3>🏆 {tr('Top joueurs', 'Top players')}</h3><button onClick={() => go('rankings')}>{tr('Voir plus ›', 'See more ›')}</button></div>
           <State loading={board.loading} error={board.error} onRetry={board.reload}>
@@ -62,7 +80,6 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
         </div>
       </section>
 
-      <ChestShop token={token} />
 
       <section className="section-block" ref={catRef}>
         <div className="section-head">
@@ -88,6 +105,8 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
           </div>
         </State>
       </section>
+
+      <ChestShop token={token} />
 
       <section className="lower-grid">
         <div className="panel modes-panel">

@@ -31,11 +31,10 @@ function Promo({ name, fallback, icon, className = '', alt = '', eager = false }
     onError={() => { if (fallback && src !== fallback) setSrc(fallback); else setMode('icon'); }} />;
 }
 
+// Vidéos du carrousel : la championne et sa coupe d'abord, puis le Quiz. Les vidéos des jeux en pause (aqua, moto) restent dans /assets/promo mais ne sont plus montrées.
 const SLIDES = [
-  { name: 'hero', label: 'ORQIVANA', game: null },
-  { name: 'aqua', label: 'Aqua Hunt', game: 'aqua' },
+  { name: 'hero', label: 'ORQIVANA Quiz', game: 'quiz' },
   { name: 'quiz', label: 'Quiz', game: 'quiz' },
-  { name: 'moto', label: 'Moto Rush · bêta', game: 'moto' },
 ];
 
 // Visuel principal : les quatre vidéos défilent toutes seules, une à la fois (la suivante démarre à la fin de la précédente).
@@ -84,13 +83,13 @@ function HeroCarousel({ onChoose }) {
 
 const CATS = [['culture-generale', 'Culture générale', 'General knowledge'], ['afrique', 'Afrique', 'Africa'], ['sciences-technologies', 'Sciences', 'Science'], ['sport', 'Sport', 'Sport'], ['histoire-civilisations', 'Histoire', 'History'], ['crypto-web3', 'Crypto & Web3', 'Crypto & Web3']];
 const STEPS = [
-  ['🎮', 'Joue', 'Quiz ou chasse sous-marine : choisis ton jeu et lance-toi en quelques secondes.', 'Play', 'Quiz, underwater hunt or moto: pick your game and start in seconds.'],
-  ['🪙', 'Obtiens des points', 'Chaque bonne réponse et chaque capture te rapportent XP, points et trophées virtuels.', 'Earn points', 'Every right answer and every catch earns you virtual XP, points and trophies.'],
-  ['🏆', 'Progresse', 'Monte de niveau, réussis les défis du jour et grimpe dans les classements.', 'Level up', 'Gain levels, complete daily challenges and climb the rankings.'],
+  ['🎮', 'Joue', 'Choisis une catégorie ou le défi du jour, et lance-toi en quelques secondes.', 'Play', 'Pick a category or the daily challenge and start in seconds.'],
+  ['🪙', 'Obtiens des points', 'Chaque bonne réponse te rapporte de l’XP, des points et des trophées virtuels.', 'Earn points', 'Every right answer earns you virtual XP, points and trophies.'],
+  ['🏆', 'Progresse', 'Monte de niveau, réussis les défis du jour par niveau et grimpe dans le classement.', 'Level up', 'Gain levels, complete the daily challenges by level and climb the ranking.'],
 ];
 
 // Esplanade d'accueil : une vitrine à faire défiler qui met les jeux en avant.
-export default function GameSelect({ player, progress, onChoose, onLogout, onWallet, onAdmin }) {
+export default function GameSelect({ player, progress, onChoose, onLogout, onWallet, onAdmin, guest = false, onStart }) {
   const { lang, tr } = useLang();
   const G = (g, k) => (lang === 'en' && g.en?.[k]) || g[k];
   const games = useRef(null);
@@ -102,10 +101,11 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
         <Logo />
         <div className="esp-me">
           <LangToggle />
-          <span className="esp-avatar" aria-hidden="true"><img src="/assets/mascotte-orqivana.webp" alt="" draggable="false" /></span>
-          <b>{player.username}</b>
+          {guest && <button className="gold-btn esp-login" onClick={onStart}>{tr('Se connecter', 'Log in')}</button>}
+          {!guest && <span className="esp-avatar" aria-hidden="true"><img src="/assets/mascotte-orqivana.webp" alt="" draggable="false" /></span>}
+          {!guest && <b>{player.username}</b>}
           {onAdmin && <button className="esp-out" onClick={onAdmin} aria-label="Espace administrateur" title="Administrateur">🛡</button>}
-          {onWallet && (
+          {!guest && onWallet && (
             <button className="esp-out esp-wallet" onClick={onWallet} aria-label={tr('Mon portefeuille', 'My wallet')} title={tr('Mon portefeuille', 'My wallet')}>
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H17a1 1 0 0 1 1 1v1.5" />
@@ -115,7 +115,7 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
               <span>{tr('Portefeuille', 'Wallet')}</span>
             </button>
           )}
-          <button className="esp-out" onClick={onLogout} aria-label="Déconnexion" title="Déconnexion">⏻</button>
+          {!guest && <button className="esp-out" onClick={onLogout} aria-label="Déconnexion" title="Déconnexion">⏻</button>}
         </div>
       </header>
 
@@ -123,17 +123,18 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
         <HeroCarousel onChoose={onChoose} />
         <div className="esp-hero-shade" aria-hidden="true" />
         <div className="esp-hero-text">
-          <span className="esp-badge">🏆 {tr('JOUER • APPRENDRE • DÉCOUVRIR', 'PLAY • LEARN • DISCOVER')}</span>
-          <h1>{tr(<>Joue. <span>Apprends.</span> Découvre.</>, <>Play. <span>Learn.</span> Discover.</>)}</h1>
-          <p>{tr('Des jeux rapides, des défis chaque jour et des classements pour montrer qui tu es.', 'Quick games, daily challenges and rankings to show who you are.')}</p>
+          <span className="esp-badge">🏆 {tr('LE QUIZ QUI T’APPREND L’AFRIQUE ET LE MONDE', 'THE QUIZ THAT TEACHES YOU AFRICA AND THE WORLD')}</span>
+          <h1>{tr(<>Es-tu <span>plus fort</span> que le monde ?</>, <>Are you <span>smarter</span> than the world?</>)}</h1>
+          <p>{tr('Un défi gratuit chaque jour. 6 univers, des questions d’histoire africaine, un classement du jour.', 'One free challenge every day. 6 universes, African history questions, a daily leaderboard.')}</p>
           <div className="esp-cta">
-            <button className="gold-btn esp-big" onClick={() => first && onChoose(first.id)}>{tr('▶ Jouer maintenant', '▶ Play now')}</button>
-            <button className="ghost-btn" onClick={toGames}>{tr('Voir les jeux ↓', 'See the games ↓')}</button>
+            <button className="gold-btn esp-big glow" onClick={() => (guest ? onStart() : first && onChoose(first.id))}>{guest ? tr('▶ Jouer gratuitement', '▶ Play for free') : tr('▶ Jouer maintenant', '▶ Play now')}</button>
+            <button className="ghost-btn" onClick={toGames}>{tr('Découvrir ↓', 'Discover ↓')}</button>
           </div>
+          <small className="esp-note">{tr('Connexion avec ton compte Pi · aucun jeu d’argent', 'Sign in with your Pi account · no gambling')}</small>
         </div>
       </section>
 
-      <section className="esp-card panel">
+      {!guest && <section className="esp-card panel">
         <div className="esp-card-id">
           <span className="esp-avatar big" aria-hidden="true"><img src="/assets/mascotte-orqivana.webp" alt="" draggable="false" /></span>
           <div><small>{tr('BIENVENUE', 'WELCOME')}</small><b>{player.username}</b>{progress && <em>{tr('Niveau', 'Level')} {progress.level} · {progress.rank}</em>}</div>
@@ -147,16 +148,26 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
             </button>
           ))}
         </div>
+      </section>}
+
+      {!guest && <DailyChallenges onChoose={onChoose} only="quiz" />}
+
+      <section className="esp-why">
+        <h2>{tr('Pourquoi tu vas aimer', 'Why you will love it')}</h2>
+        <div className="esp-why-grid">
+          <div className="panel"><span aria-hidden="true">🎁</span><h3>{tr('Gratuit chaque jour', 'Free every day')}</h3><p>{tr('Un défi de 10 questions offert, les mêmes pour tous les joueurs.', 'A free 10-question challenge, the same for every player.')}</p></div>
+          <div className="panel"><span aria-hidden="true">🌍</span><h3>{tr('Afrique et monde', 'Africa and the world')}</h3><p>{tr('Histoire africaine, sciences, sport, culture et blockchain : on apprend en jouant.', 'African history, science, sport, culture and blockchain: learn while you play.')}</p></div>
+          <div className="panel"><span aria-hidden="true">🏆</span><h3>{tr('Classement du jour', 'Daily leaderboard')}</h3><p>{tr('Les 3 meilleurs gagnent des bonus de QIVA et des badges. Le savoir, pas la chance.', 'The top 3 win QIVA bonuses and badges. Knowledge, not luck.')}</p></div>
+          <div className="panel"><span aria-hidden="true">⚡</span><h3>{tr('Recharge avec Pi', 'Top up with Pi')}</h3><p>{tr('Le QIVA est l’essence du jeu : 1 question = 1 QIVA. Dès 0,1 π pour une partie.', 'QIVA is the game’s fuel: 1 question = 1 QIVA. From 0.1 π for a game.')}</p></div>
+        </div>
       </section>
 
-      <DailyChallenges onChoose={onChoose} />
-
       <div className="esp-ticker" aria-hidden="true"><div>
-        {[0, 1].map((k) => <span key={k}>{tr('★ 3 JEUX \u00a0•\u00a0 6 CATÉGORIES \u00a0•\u00a0 DÉFI DU JOUR \u00a0•\u00a0 CLASSEMENTS \u00a0•\u00a0 JOUER • APPRENDRE • DÉCOUVRIR \u00a0•\u00a0', '★ 3 GAMES \u00a0•\u00a0 6 CATEGORIES \u00a0•\u00a0 DAILY CHALLENGE \u00a0•\u00a0 RANKINGS \u00a0•\u00a0 PLAY • LEARN • DISCOVER \u00a0•\u00a0')}</span>)}
+        {[0, 1].map((k) => <span key={k}>{tr('★ QUIZ \u00a0•\u00a0 6 CATÉGORIES \u00a0•\u00a0 DÉFI DU JOUR \u00a0•\u00a0 CLASSEMENTS \u00a0•\u00a0 JOUER • APPRENDRE • DÉCOUVRIR \u00a0•\u00a0', '★ QUIZ \u00a0•\u00a0 6 CATEGORIES \u00a0•\u00a0 DAILY CHALLENGE \u00a0•\u00a0 RANKINGS \u00a0•\u00a0 PLAY • LEARN • DISCOVER \u00a0•\u00a0')}</span>)}
       </div></div>
 
       <section className="esp-games" ref={games}>
-        <h2>{tr('Nos jeux', 'Our games')}</h2>
+        <h2>{tr('Le jeu', 'The game')}</h2>
         {GAMES.map((g, i) => (
           <article key={g.id} className={`esp-game gs-${g.id}${g.available ? '' : ' soon'}${i % 2 ? ' alt' : ''}`}>
             <div className="esp-game-art">

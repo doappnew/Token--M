@@ -256,31 +256,36 @@ export function registerGameRoutes(app, { supabase, requireAuth }) {
     const n = new Date();
     return Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000);
   };
-  async function todaysDailyAttempt(playerId) {
+  // Défis du jour : « mixte » (celui du classement) et un défi par niveau de difficulté.
+  const DAILY_LEVELS = ['debutant', 'intermediaire', 'avance', 'expert'];
+  const dailyLevel = (v) => (DAILY_LEVELS.includes(v) ? v : 'mixte');
+  async function todaysDailyAttempt(playerId, level = 'mixte') {
     const { data } = await supabase
       .from('games').select('id, status, score')
-      .eq('player_id', playerId).eq('mode', 'defi_jour').gte('started_at', `${utcDay()}T00:00:00Z`).maybeSingle();
+      .eq('player_id', playerId).eq('mode', 'defi_jour').eq('level', level).gte('started_at', `${utcDay()}T00:00:00Z`).maybeSingle();
     return data || null;
   }
-  async function dailyQuestionIds() {
+  async function dailyQuestionIds(level = 'mixte') {
     const date = utcDay();
-    const read = () => supabase.from('daily_challenges').select('question_ids').eq('challenge_date', date).maybeSingle();
+    const read = () => supabase.from('daily_challenges').select('question_ids').eq('challenge_date', date).eq('level', level).maybeSingle();
     let { data } = await read();
     if (data) return data.question_ids;
-    const { data: pool } = await supabase.from('questions').select('id').eq('status', 'publiee');
+    let q = supabase.from('questions').select('id').eq('status', 'publiee');
+    if (level !== 'mixte') q = q.eq('level', level);
+    const { data: pool } = await q;
     const ids = (pool || []).map((x) => x.id);
-    if (ids.length < 5) return null;
+    if (ids.length < (level === 'mixte' ? 5 : MODES.defi_jour.count)) return null;
     for (let i = ids.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [ids[i], ids[j]] = [ids[j], ids[i]];
     }
-    await supabase.from('daily_challenges').insert({ challenge_date: date, question_ids: ids.slice(0, MODES.defi_jour.count) });
+    await supabase.from('daily_challenges').insert({ challenge_date: date, level, question_ids: ids.slice(0, MODES.defi_jour.count) });
     ({ data } = await read()); // si deux joueurs créent le défi en même temps, une seule version est gardée
     return data?.question_ids || null;
   }
 
   app.get('/api/game/daily', requireAuth, async (req, res) => {
-    const attempt = await todaysDailyAttempt(req.playerId);
+    const attempt = await todaysDailyAttempt(req.playerId, dailyLevel(req.query.level));
     res.json({
       questions: MODES.defi_jour.count,
       xpMultiplier: MODES.defi_jour.xpMultiplier,
@@ -291,15 +296,27 @@ export function registerGameRoutes(app, { supabase, requireAuth }) {
     });
   });
 
+  // État des défis par niveau : disponible (assez de questions), déjà joué, score.
+  app.get('/api/game/daily/levels', requireAuth, async (req, res) => {
+    const out = {};
+    for (const lv of DAILY_LEVELS) {
+      const attempt = await todaysDailyAttempt(req.playerId, lv);
+      const { count } = await supabase.from('questions').select('id', { count: 'exact', head: true }).eq('status', 'publiee').eq('level', lv);
+      out[lv] = { available: (count ?? 0) >= MODES.defi_jour.count, played: Boolean(attempt), finished: attempt?.status === 'terminee', score: attempt?.status === 'terminee' ? attempt.score : null };
+    }
+    res.json({ levels: out, resetsInSeconds: secondsToMidnight() });
+  });
+
   app.post('/api/game/daily/start', requireAuth, async (req, res) => {
     if (tooManyStarts(req.playerId)) return res.status(429).json({ error: 'too_many_requests' });
-    if (await todaysDailyAttempt(req.playerId)) return res.status(409).json({ error: 'daily_already_played' });
-    const ids = await dailyQuestionIds();
+    const level = dailyLevel(req.body?.level);
+    if (await todaysDailyAttempt(req.playerId, level)) return res.status(409).json({ error: 'daily_already_played' });
+    const ids = await dailyQuestionIds(level);
     if (!ids) return res.status(409).json({ error: 'not_enough_questions' });
     const cfg = MODES.defi_jour;
     const { data: game, error } = await supabase
       .from('games')
-      .insert({ player_id: req.playerId, category: 'mixte', level: 'mixte', mode: 'defi_jour', question_ids: ids })
+      .insert({ player_id: req.playerId, category: 'mixte', level, mode: 'defi_jour', question_ids: ids })
       .select('id, started_at, question_ids')
       .single();
     if (error) {

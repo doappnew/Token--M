@@ -131,6 +131,22 @@ test('survie : la partie s’arrête à la 3e erreur', async () => {
   t.close();
 });
 
+test('défi du jour par niveau : une tentative par niveau, indépendante du défi mixte', async () => {
+  const t = await setup();
+  const mixed = await t.call(t.alice, 'POST', '/api/game/daily/start');
+  assert.equal(mixed.status, 201);
+  const lv = t.fake.db.questions.find((q) => q.level)?.level;
+  const r1 = await t.call(t.alice, 'POST', '/api/game/daily/start', { level: lv });
+  if (r1.status === 201) {
+    const g = t.fake.db.games.find((x) => x.id === r1.body.gameId);
+    assert.equal(g.level, lv);
+    assert.ok(g.question_ids.every((id) => t.fake.db.questions.find((q) => q.id === id).level === lv));
+    assert.equal((await t.call(t.alice, 'POST', '/api/game/daily/start', { level: lv })).status, 409);
+  } else assert.equal(r1.body.error, 'not_enough_questions');
+  assert.equal((await t.call(t.alice, 'POST', '/api/game/daily/start', { level: 'bidon' })).status, 409); // « bidon » retombe sur le défi mixte déjà joué
+  t.close();
+});
+
 test('défi du jour : mêmes questions pour tous, une seule tentative, XP doublée', async () => {
   const t = await setup();
   const before = await t.call(t.alice, 'GET', '/api/game/daily');

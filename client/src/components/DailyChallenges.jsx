@@ -11,6 +11,10 @@ export default function DailyChallenges({ onChoose, only }) {
     const lv = c.target;
     return ({
       'quiz-seuil': ['Quiz daily challenge', 'At least 8 right answers out of 10', '⚡ Game fuel (QIVA) + 🏅 badge'],
+      'quiz-debutant': ['Beginner challenge', '10 easy questions to get started', '🏅 XP ×2'],
+      'quiz-intermediaire': ['Intermediate challenge', '10 medium-level questions', '🏅 XP ×2'],
+      'quiz-avance': ['Advanced challenge', '10 hard questions', '🏅 XP ×2'],
+      'quiz-expert': ['Expert challenge', 'The toughest questions', '🏅 XP ×2'],
       'aqua-seuil': ['Today’s hunt', `Catch ${lv} fish in one game`, '⚡ Game fuel (QIVA) + 🏅 badge'],
       'moto-seuil': ['Today’s race', `Finish level ${lv} with at least 1 life`, '⚡ Game fuel (QIVA)'],
       'moto-classement': ['Champions’ race', 'Best time of the day, same course for everyone', '⚡ Game fuel (QIVA) for the Top 10'],

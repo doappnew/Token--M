@@ -16,6 +16,10 @@ export function challengesFor(day = utcDay()) {
   const lvl = pick(day, 'moto', [1, 2, 3]);
   return [
     { id: 'quiz-seuil', game: 'quiz', kind: 'seuil', icon: '♛', title: 'Défi du jour Quiz', goal: 'Au moins 8 bonnes réponses sur 10', reward: '⚡ QIVA + 🏅 badge', live: true },
+    { id: 'quiz-debutant', game: 'quiz', kind: 'seuil', icon: '🌱', title: 'Défi Débutant', goal: '10 questions faciles, pour bien démarrer', reward: '🏅 XP ×2', live: true },
+    { id: 'quiz-intermediaire', game: 'quiz', kind: 'seuil', icon: '🔥', title: 'Défi Intermédiaire', goal: '10 questions de niveau moyen', reward: '🏅 XP ×2', live: true },
+    { id: 'quiz-avance', game: 'quiz', kind: 'seuil', icon: '⚔️', title: 'Défi Avancé', goal: '10 questions difficiles', reward: '🏅 XP ×2', live: true },
+    { id: 'quiz-expert', game: 'quiz', kind: 'seuil', icon: '👑', title: 'Défi Expert', goal: 'Les questions les plus dures', reward: '🏅 XP ×2', live: false },
     { id: 'aqua-seuil', game: 'aqua', kind: 'seuil', icon: '🐋', title: 'Chasse du jour', goal: `Capture ${fish} poissons en une partie`, reward: '⚡ QIVA + 🏅 badge', live: false, target: fish },
     { id: 'moto-seuil', game: 'moto', kind: 'seuil', icon: '🏍', title: 'Course du jour', goal: `Termine le niveau ${lvl} avec au moins 1 vie`, reward: '⚡ QIVA de jeu', live: true, target: lvl },
     { id: 'moto-classement', game: 'moto', kind: 'classement', icon: '🏆', title: 'Course des champions', goal: 'Le meilleur temps du jour, même parcours pour tous', reward: '⚡ QIVA de jeu pour le Top 10', live: true },
