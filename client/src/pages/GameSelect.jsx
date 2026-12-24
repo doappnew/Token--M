@@ -114,6 +114,21 @@ const STEPS = [
 ];
 
 // Esplanade d'accueil : une vitrine à faire défiler qui met les jeux en avant.
+// Courte vidéo d'une catégorie : elle ne se charge et ne joue que lorsqu'elle est visible (économie de données), en boucle et sans son.
+function CatVideo({ name, label }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (!v.src) v.src = `/assets/cats/${name}.mp4`; v.play?.().catch(() => {}); } else v.pause?.();
+    }, { threshold: 0.35 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [name]);
+  return <video ref={ref} className="esp-cat-video" poster={`/assets/cats/${name}.poster.webp`} muted loop playsInline preload="none" aria-label={label} />;
+}
+
 export default function GameSelect({ player, progress, onChoose, onLogout, onWallet, onAdmin, guest = false, onStart }) {
   const { lang, tr } = useLang();
   const G = (g, k) => (lang === 'en' && g.en?.[k]) || g[k];
@@ -177,16 +192,6 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
 
       {!guest && <DailyChallenges onChoose={onChoose} only="quiz" />}
 
-      <section className="esp-why">
-        <h2>{tr('Pourquoi tu vas aimer', 'Why you will love it')}</h2>
-        <div className="esp-why-grid">
-          <div className="panel"><span aria-hidden="true">🎁</span><h3>{tr('Gratuit chaque jour', 'Free every day')}</h3><p>{tr('Un défi de 10 questions offert, les mêmes pour tous les joueurs.', 'A free 10-question challenge, the same for every player.')}</p></div>
-          <div className="panel"><span aria-hidden="true">🌍</span><h3>{tr('Afrique et monde', 'Africa and the world')}</h3><p>{tr('Histoire africaine, sciences, sport, culture et blockchain : on apprend en jouant.', 'African history, science, sport, culture and blockchain: learn while you play.')}</p></div>
-          <div className="panel"><span aria-hidden="true">🏆</span><h3>{tr('Classement du jour', 'Daily leaderboard')}</h3><p>{tr('Les 3 meilleurs gagnent des bonus de QIVA et des badges. Le savoir, pas la chance.', 'The top 3 win QIVA bonuses and badges. Knowledge, not luck.')}</p></div>
-          <div className="panel"><span aria-hidden="true">⚡</span><h3>{tr('Recharge avec Pi', 'Top up with Pi')}</h3><p>{tr('Le QIVA est l’essence du jeu : 1 question = 1 QIVA. Dès 0,1 π pour une partie.', 'QIVA is the game’s fuel: 1 question = 1 QIVA. From 0.1 π for a game.')}</p></div>
-        </div>
-      </section>
-
       <div className="esp-ticker" aria-hidden="true"><div>
         {[0, 1].map((k) => <span key={k}>{tr('★ QUIZ \u00a0•\u00a0 6 CATÉGORIES \u00a0•\u00a0 DÉFI DU JOUR \u00a0•\u00a0 CLASSEMENTS \u00a0•\u00a0 JOUER • APPRENDRE • DÉCOUVRIR \u00a0•\u00a0', '★ QUIZ \u00a0•\u00a0 6 CATEGORIES \u00a0•\u00a0 DAILY CHALLENGE \u00a0•\u00a0 RANKINGS \u00a0•\u00a0 PLAY • LEARN • DISCOVER \u00a0•\u00a0')}</span>)}
       </div></div>
@@ -211,18 +216,11 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
         ))}
       </section>
 
-      <section className="esp-steps">
-        <h2>{tr('Comment ça marche', 'How it works')}</h2>
-        <div className="esp-steps-grid">
-          {STEPS.map(([ic, t, p, te, pe]) => <div className="panel esp-step" key={t}><span aria-hidden="true">{ic}</span><h3>{tr(t, te)}</h3><p>{tr(p, pe)}</p></div>)}
-        </div>
-      </section>
-
       <section className="esp-cats">
         <h2>{tr('6 univers à conquérir', '6 universes to conquer')}</h2>
         {CATS.map((c, i) => (
           <article key={c.img} className={`esp-cat ${c.tone}${i % 2 ? ' alt' : ''}`}>
-            <div className="esp-cat-art"><img src={`/assets/${c.img}.webp`} alt={tr(c.fr, c.en)} loading="lazy" decoding="async" draggable="false" /></div>
+            <div className="esp-cat-art"><CatVideo name={c.img} label={tr(c.fr, c.en)} /></div>
             <div className="esp-cat-body">
               <small>{tr(`UNIVERS ${i + 1} / 6`, `UNIVERSE ${i + 1} / 6`)}</small>
               <h3>{tr(c.fr, c.en)}</h3>
@@ -233,6 +231,23 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
             </div>
           </article>
         ))}
+      </section>
+
+      <section className="esp-why">
+        <h2>{tr('Pourquoi tu vas aimer', 'Why you will love it')}</h2>
+        <div className="esp-why-grid">
+          <div className="panel"><span aria-hidden="true">🎁</span><h3>{tr('Gratuit chaque jour', 'Free every day')}</h3><p>{tr('Un défi de 10 questions offert, les mêmes pour tous les joueurs.', 'A free 10-question challenge, the same for every player.')}</p></div>
+          <div className="panel"><span aria-hidden="true">🌍</span><h3>{tr('Afrique et monde', 'Africa and the world')}</h3><p>{tr('Histoire africaine, sciences, sport, culture et blockchain : on apprend en jouant.', 'African history, science, sport, culture and blockchain: learn while you play.')}</p></div>
+          <div className="panel"><span aria-hidden="true">🏆</span><h3>{tr('Classement du jour', 'Daily leaderboard')}</h3><p>{tr('Les 3 meilleurs gagnent des bonus de QIVA et des badges. Le savoir, pas la chance.', 'The top 3 win QIVA bonuses and badges. Knowledge, not luck.')}</p></div>
+          <div className="panel"><span aria-hidden="true">⚡</span><h3>{tr('Recharge avec Pi', 'Top up with Pi')}</h3><p>{tr('Le QIVA est l’essence du jeu : 1 question = 1 QIVA. Dès 0,1 π pour une partie.', 'QIVA is the game’s fuel: 1 question = 1 QIVA. From 0.1 π for a game.')}</p></div>
+        </div>
+      </section>
+
+      <section className="esp-steps">
+        <h2>{tr('Comment ça marche', 'How it works')}</h2>
+        <div className="esp-steps-grid">
+          {STEPS.map(([ic, t, p, te, pe]) => <div className="panel esp-step" key={t}><span aria-hidden="true">{ic}</span><h3>{tr(t, te)}</h3><p>{tr(p, pe)}</p></div>)}
+        </div>
       </section>
 
       <footer className="esp-foot">

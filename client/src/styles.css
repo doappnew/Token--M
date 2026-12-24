@@ -975,3 +975,4 @@ html,body{max-width:100%;overflow-x:hidden}
 .esp-cat.blue { border-color: #168dff88; } .esp-cat.green { border-color: #45e55f88; } .esp-cat.cyan { border-color: #6afcff88; }
 .esp-cat.lime { border-color: #b6ff3b88; } .esp-cat.orange { border-color: #ff9a3c88; } .esp-cat.violet { border-color: #a46bff88; }
 @media (min-width: 760px) { .esp-cat { grid-template-columns: 1fr 1fr; align-items: center; } .esp-cat.alt .esp-cat-art { order: 2; } .esp-cat-body { padding: 22px; } }
+.esp-cat-video { width: min(100%, 420px); aspect-ratio: 2 / 3; object-fit: contain; border-radius: 18px; background: #050d12; display: block; box-shadow: 0 10px 28px #000a; }
