@@ -1115,7 +1115,7 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* ---- Victoire / défaite : confettis, grand message, secousse ---- */
 .fx { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; }
-.fx-badge { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); text-align: center; animation: fxPop 1.7s ease forwards; padding: 14px 24px; border-radius: 22px; display: grid; gap: 4px; max-width: 90vw; }
+.fx-badge { position: absolute; left: 50%; top: 15%; transform: translate(-50%, -50%); text-align: center; animation: fxPop 1.7s ease forwards; padding: 14px 24px; border-radius: 22px; display: grid; gap: 4px; max-width: 90vw; }
 .fx-badge b { font-size: clamp(2rem, 11vw, 3.4rem); line-height: 1.05; font-weight: 900; letter-spacing: .01em; text-shadow: 0 4px 0 #0006, 0 0 24px currentColor; }
 .fx-badge small { font-size: 1rem; font-weight: 700; opacity: .95; }
 .fx-win .fx-badge { color: #ffe45c; background: radial-gradient(circle, #1fc86a55, transparent 70%); }

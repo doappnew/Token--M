@@ -148,12 +148,12 @@ export default function Game({ token, category, mode, daily, level, onExit, onFi
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
   const [run, setRun] = useState(0);
-  const [music, toggleMusic] = useBackgroundMusic();
-  musicOn.current = music;
   const [frac, setFrac] = useState(100);
   const [burst, setBurst] = useState(null);
   const streak = useRef(0);
   const musicOn = useRef(true);
+  const [music, toggleMusic] = useBackgroundMusic();
+  musicOn.current = music;
 
   useEffect(() => {
     let alive = true;
