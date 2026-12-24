@@ -4,7 +4,10 @@
 import fs from 'node:fs';
 import postcss from 'postcss';
 
-const MODE = process.argv[2] === 'emerald' ? 'emerald' : 'light';
+const ARG = process.argv[2];
+const MODE = ARG === 'emerald' || ARG === 'sky' ? 'emerald' : 'light'; // 'emerald' = thème sombre recoloré
+const TARGET = ARG === 'sky' ? 213 : 163;
+const OUTNAME = ARG === 'sky' ? 'sky' : ARG === 'emerald' ? 'emerald' : 'light';
 const src = fs.readFileSync('src/styles.css', 'utf8');
 const KEEP_DARK = MODE === 'emerald' ? /splash|\.sp-|\.fx|confetti|\.dcm|\.dcb/ : /splash|\.sp-|\.fx|confetti|esp-hero|esp-car|esp-ticker|esp-cat-video|\.dcm|\.dcb|help-fab|help-chat-head|promo|\.vid|video|hero-shade|esp-game-art|mascot-glow|cat-card-art/;
 
@@ -40,7 +43,7 @@ function parse(tok) {
 }
 const fmt = (r, g, b, a) => (a >= 0.995 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${+a.toFixed(3)})`);
 
-const hueToEmerald = (h, s) => (h >= 185 && h <= 335 && s > 0.1 ? 163 : h);
+const hueToEmerald = (h, s) => (h >= (ARG === 'sky' ? 150 : 185) && h <= 335 && s > 0.1 ? TARGET : h);
 function econv(tok) {
   const c = parse(tok); if (!c) return tok;
   const [h, s, l] = toHsl(c.r, c.g, c.b);
@@ -100,7 +103,15 @@ const base = MODE === 'emerald' ? `/* GÉNÉRÉ par scripts/make-light-css.mjs e
 :root[data-theme="light"] { --text: #12302f; --muted: #4d6f6c; --line: rgba(10, 110, 100, .26); --panel: #f2f8f6; color: #12302f; background: #ffffff; }
 :root[data-theme="light"] body { background: #ffffff; color: #12302f; }
 `;
-const extra = MODE === 'emerald' ? `\n.splash { background: radial-gradient(ellipse at 50% 18%, #19b394 0, #0b7a6a 36%, #064a46 70%, #021f22 100%); }\n` : `
+const SKY = `
+body { background: radial-gradient(ellipse at 50% -8%, #52b6ff 0, #1f6fd6 26%, #123a94 52%, #0a1c5e 78%, #050d36 100%) fixed; }
+:root { background: #07154a; }
+.splash { background: radial-gradient(ellipse at 50% 16%, #5fc0ff 0, #2377de 34%, #123a94 64%, #060f3d 100%); }
+.splash .wordmark { text-shadow: 0 4px 0 #0f2f86, 0 0 26px rgba(255, 255, 255, .4); }
+.splash .sp-cats { background: rgba(6, 15, 61, .45); }
+.sp-bar span { background: linear-gradient(90deg, #ffffff, #9fd8ff); }
+`;
+const extra = MODE === 'emerald' ? (ARG === 'sky' ? SKY : `\n.splash { background: radial-gradient(ellipse at 50% 18%, #19b394 0, #0b7a6a 36%, #064a46 70%, #021f22 100%); }\n`) : `
 /* Retouches manuelles du thème clair */
 :root[data-theme="light"] { --gold2: #0b7a69; }
 .esp-hero, .esp-car, .esp-ticker, .splash { color: #fff; --muted: #e1f1fb; --text: #fff; }
@@ -114,5 +125,5 @@ const extra = MODE === 'emerald' ? `\n.splash { background: radial-gradient(elli
 .bottom-nav { background: rgba(255,255,255,.97); border-top-color: rgba(10,110,100,.3); }
 .bottom-nav button { color: #3f6663; }
 `;
-fs.writeFileSync(MODE === 'emerald' ? 'src/styles.emerald.css' : 'src/styles.light.css', base + out.toString() + extra);
+fs.writeFileSync(`src/styles.${OUTNAME}.css`, base + out.toString() + extra);
 console.log(MODE, 'ok');
