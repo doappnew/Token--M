@@ -31,7 +31,8 @@ export function Splash({ onDone }) {
           <Img name="mascotte-orqivana" alt="Mascotte ORQIVANA tenant une coupe" width={416} height={415} />
         </div>
         <div className="sp-title">
-          <h1 className="wordmark">{APP_NAME}</h1>
+          <img className="sp-logo" src="/assets/logo-orqivana-rond.webp" alt="" width="132" height="132" draggable="false" />
+          <h1 className="wordmark sr-only">{APP_NAME}</h1>
           <p className="tagline">{taglineFor(lang)}</p>
         </div>
         <div className="sp-cats" aria-hidden="true">

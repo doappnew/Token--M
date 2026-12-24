@@ -1154,3 +1154,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .splash .sp-hero { filter: drop-shadow(0 14px 26px rgba(0, 25, 30, .7)); }
 .sp-bar span { background: linear-gradient(90deg, #ffffff, #8ff5df); }
 .sp-lang { position: absolute; top: 14px; right: 14px; z-index: 5; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.splash .sp-logo { width: 132px; height: 132px; border-radius: 50%; filter: drop-shadow(0 10px 22px rgba(0, 10, 50, .6)); animation: sp-pop .8s cubic-bezier(.2,1.3,.4,1) both; }
+.splash .sp-hero { width: min(52vw, 210px); }
+.splash .sp-title { margin-top: 4px; }
