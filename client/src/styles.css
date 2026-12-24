@@ -1043,3 +1043,17 @@ html,body{max-width:100%;overflow-x:hidden}
 .dcm-soon { font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 999px; background: #ffffff22; }
 .dcm.soon { filter: saturate(.55) brightness(.85); }
 @media (prefers-reduced-motion: reduce) { .dcm-track { animation: none; } .dcm-viewport { overflow-x: auto; } .dcm-set[aria-hidden] { display: none; } }
+
+/* ---- Accueil (splash) mieux organisé : mascotte, titre, six univers alignés, barre ---- */
+.splash .sp-card { gap: 0; padding: 18px 16px 22px; width: min(92vw, 420px); }
+.splash .sp-hero { width: min(62vw, 250px); margin: 0 auto; }
+.splash .sp-title { margin-top: 14px; display: grid; gap: 6px; justify-items: center; }
+.splash .sp-title .wordmark { margin: 0; }
+.splash .sp-title .tagline { font-size: 11px; letter-spacing: 3px; }
+.splash .sp-cats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; margin: 22px 0 0; padding: 10px 8px; border-radius: 18px; background: rgba(4, 28, 52, .38); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(3px); }
+.splash .sp-cats img { width: 100%; max-width: 52px; justify-self: center; }
+.splash .sp-bar { margin: 20px 0 10px; width: min(72vw, 280px); }
+.splash .sp-fish { opacity: .85; }
+.splash .sp-fish.f3 { display: none; }
+.splash .sp-fish.f2 { top: 66%; }
+.sp-spark { display: none; }

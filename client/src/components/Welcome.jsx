@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { APP_NAME, APP_TAGLINE } from '../brand.js';
+import { APP_NAME, taglineFor } from '../brand.js';
 import { Img, LangToggle } from './ui.jsx';
 import { useLang } from '../i18n.js';
 import { PrivacyBody, TermsBody } from '../pages/Legal.jsx';
@@ -11,7 +11,7 @@ const FISH = ['clownfish', 'blue-tang', 'yellow-tang', 'butterflyfish', 'pufferf
 
 // Page de bienvenue : quelques secondes, puis elle disparaît toute seule (ou d'un toucher).
 export function Splash({ onDone }) {
-  const { tr } = useLang();
+  const { lang, tr } = useLang();
   const [out, setOut] = useState(false);
   useEffect(() => {
     const t1 = setTimeout(() => setOut(true), 3800);
@@ -27,14 +27,13 @@ export function Splash({ onDone }) {
         <img key={f} className={`sp-fish f${i}`} src={`/assets/aqua/${f}.webp`} alt="" aria-hidden="true" draggable="false" />
       ))}
       <div className="sp-card">
-        <div className="sp-stars" aria-hidden="true">✦ ✧ ✦</div>
         <div className="sp-hero">
           <Img name="mascotte-orqivana" alt="Mascotte ORQIVANA tenant une coupe" width={416} height={415} />
-          <span className="sp-spark a" aria-hidden="true">✦</span><span className="sp-spark b" aria-hidden="true">✦</span>
         </div>
-        <img src="/assets/logo-orqivana-rond.webp" alt="Logo ORQIVANA" width="110" height="110" style={{ width: 110, height: 110, borderRadius: "50%", margin: '0 auto 6px', display: 'block' }} />
-        <h1 className="wordmark">{APP_NAME}</h1>
-        <p className="tagline">{APP_TAGLINE}</p>
+        <div className="sp-title">
+          <h1 className="wordmark">{APP_NAME}</h1>
+          <p className="tagline">{taglineFor(lang)}</p>
+        </div>
         <div className="sp-cats" aria-hidden="true">
           {['culture-generale', 'afrique', 'sciences-technologies', 'sport', 'histoire-civilisations', 'crypto-web3'].map((c) => <img key={c} src={`/assets/${c}.webp`} alt="" draggable="false" />)}
         </div>
