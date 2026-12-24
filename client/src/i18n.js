@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
-// Langue de l'interface : « fr » ou « en ». Choix gardé sur l'appareil ; par défaut la langue du téléphone.
+// Langue de l'interface : « fr » ou « en ». Choix gardé sur l'appareil ; par défaut l'anglais.
 const KEY = 'orq_lang';
 const read = () => {
   try { const v = localStorage.getItem(KEY); if (v === 'fr' || v === 'en') return v; } catch { /* ignoré */ }
-  return typeof navigator !== 'undefined' && /^fr/i.test(navigator.language || '') ? 'fr' : 'en';
+  return 'en';
 };
 let lang = read();
 const subs = new Set();

@@ -1153,3 +1153,4 @@ html,body{max-width:100%;overflow-x:hidden}
 .sp-floaters i:nth-child(3n) { color: #ffcf8a; text-shadow: 0 0 14px #ff9b3dbb; }
 .splash .sp-hero { filter: drop-shadow(0 14px 26px rgba(0, 25, 30, .7)); }
 .sp-bar span { background: linear-gradient(90deg, #ffffff, #8ff5df); }
+.sp-lang { position: absolute; top: 14px; right: 14px; z-index: 5; }

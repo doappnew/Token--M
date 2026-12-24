@@ -25,6 +25,7 @@ export function Splash({ onDone }) {
       <div className="sp-floaters" aria-hidden="true">
         {FLOATERS.map((c, i) => <i key={i} style={{ left: `${6 + ((i * 37) % 88)}%`, animationDelay: `${(i % 5) * -1.3}s`, animationDuration: `${7 + (i % 4) * 1.6}s`, fontSize: 16 + (i % 3) * 10 }}>{c}</i>)}
       </div>
+      <div className="sp-lang" onClick={(e) => e.stopPropagation()}><LangToggle /></div>
       <div className="sp-card">
         <div className="sp-hero">
           <Img name="mascotte-orqivana" alt="Mascotte ORQIVANA tenant une coupe" width={416} height={415} />
