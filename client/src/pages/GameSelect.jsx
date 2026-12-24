@@ -130,7 +130,7 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
             <button className="gold-btn esp-big glow" onClick={() => (guest ? onStart() : first && onChoose(first.id))}>{guest ? tr('▶ Jouer gratuitement', '▶ Play for free') : tr('▶ Jouer maintenant', '▶ Play now')}</button>
             <button className="ghost-btn" onClick={toGames}>{tr('Découvrir ↓', 'Discover ↓')}</button>
           </div>
-          <small className="esp-note">{tr('Connexion avec ton compte Pi · aucun jeu d’argent', 'Sign in with your Pi account · no gambling')}</small>
+          <small className="esp-note">{guest ? tr('Connexion avec ton compte Pi · aucun jeu d’argent', 'Sign in with your Pi account · no gambling') : tr('Défi du jour gratuit · aucun jeu d’argent', 'Free daily challenge · no gambling')}</small>
         </div>
       </section>
 

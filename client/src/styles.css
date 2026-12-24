@@ -957,3 +957,4 @@ html,body{max-width:100%;overflow-x:hidden}
 .answer-btn { min-height: 58px; transition: transform .12s, box-shadow .12s; }
 .answer-btn:not(:disabled):active { transform: scale(.98); }
 .answer-btn:not(:disabled):hover { box-shadow: 0 0 0 2px #ffc43d88, 0 6px 18px #0006; }
+@media (max-width: 480px) { .esp-me > b { display: none; } .esp-wallet span { display: none; } .esp-me { gap: 6px; } }
