@@ -81,7 +81,32 @@ function HeroCarousel({ onChoose }) {
   );
 }
 
-const CATS = [['culture-generale', 'Culture générale', 'General knowledge'], ['afrique', 'Afrique', 'Africa'], ['sciences-technologies', 'Sciences', 'Science'], ['sport', 'Sport', 'Sport'], ['histoire-civilisations', 'Histoire', 'History'], ['crypto-web3', 'Crypto & Web3', 'Crypto & Web3']];
+const CATS = [
+  { img: 'culture-generale', tone: 'blue', fr: 'Culture générale', en: 'General knowledge',
+    txt: ['Le grand classique : géographie, arts, littérature, inventions, actualité du savoir. Ici, tout le monde peut briller.', 'The great classic: geography, arts, literature, inventions and everyday knowledge. Anyone can shine here.'],
+    challenge: ['Le défi : enchaîner les bonnes réponses sans te laisser surprendre par la variété des sujets.', 'The challenge: chain right answers without being caught out by the variety of topics.'],
+    why: ['Pourquoi c’est important : une culture large, c’est comprendre le monde et mieux parler avec tous.', 'Why it matters: broad knowledge helps you understand the world and talk with anyone.'] },
+  { img: 'afrique', tone: 'green', fr: 'Afrique', en: 'Africa',
+    txt: ['Royaumes, empires, résistances, indépendances, peuples et paysages : un voyage dans l’histoire et la vie du continent.', 'Kingdoms, empires, resistance, independence, peoples and landscapes: a journey through the continent’s history and life.'],
+    challenge: ['Le défi : réussir les questions d’histoire africaine, souvent absentes des manuels.', 'The challenge: ace the African history questions, often missing from textbooks.'],
+    why: ['Pourquoi c’est important : connaître son histoire, c’est savoir d’où l’on vient et où l’on peut aller.', 'Why it matters: knowing your history means knowing where you come from and where you can go.'] },
+  { img: 'sciences-technologies', tone: 'cyan', fr: 'Sciences & technologies', en: 'Science & technology',
+    txt: ['Corps humain, espace, énergie, informatique, découvertes : explore comment fonctionne le monde et ce qui le change.', 'Human body, space, energy, computing, discoveries: explore how the world works and what is changing it.'],
+    challenge: ['Le défi : comprendre vite, répondre juste, et repérer le vrai du faux.', 'The challenge: understand fast, answer right, and tell fact from fiction.'],
+    why: ['Pourquoi c’est important : la science et la technologie construisent nos métiers de demain.', 'Why it matters: science and technology build tomorrow’s jobs.'] },
+  { img: 'sport', tone: 'lime', fr: 'Sport', en: 'Sport',
+    txt: ['Football, athlétisme, grandes compétitions, records et légendes : pour les fans qui connaissent leurs classiques.', 'Football, athletics, major competitions, records and legends: for fans who know their classics.'],
+    challenge: ['Le défi : prouver que tu connais le sport mieux que tes amis.', 'The challenge: prove you know sport better than your friends.'],
+    why: ['Pourquoi c’est important : le sport rassemble, inspire et enseigne la discipline et l’esprit d’équipe.', 'Why it matters: sport unites, inspires and teaches discipline and teamwork.'] },
+  { img: 'histoire-civilisations', tone: 'orange', fr: 'Histoire & civilisations', en: 'History & civilizations',
+    txt: ['De l’Égypte ancienne aux grandes révolutions : voyage à travers les empires, les inventions et les tournants du monde.', 'From ancient Egypt to the great revolutions: travel through empires, inventions and the turning points of the world.'],
+    challenge: ['Le défi : replacer les événements dans le bon siècle et le bon pays.', 'The challenge: place events in the right century and the right country.'],
+    why: ['Pourquoi c’est important : comprendre le passé aide à mieux lire le présent.', 'Why it matters: understanding the past helps you read the present.'] },
+  { img: 'crypto-web3', tone: 'violet', fr: 'Crypto, blockchain & Web3', en: 'Crypto, blockchain & Web3',
+    txt: ['Blockchain, portefeuilles, sécurité, réseaux : apprendre sans spéculer. Ici, on explique, on ne donne aucun conseil d’investissement.', 'Blockchain, wallets, security, networks: learn without speculating. We explain, we never give investment advice.'],
+    challenge: ['Le défi : maîtriser le vocabulaire et les bons réflexes de sécurité.', 'The challenge: master the vocabulary and the right security habits.'],
+    why: ['Pourquoi c’est important : mieux comprendre la finance numérique protège des arnaques.', 'Why it matters: understanding digital finance protects you from scams.'] },
+];
 const STEPS = [
   ['🎮', 'Joue', 'Choisis une catégorie ou le défi du jour, et lance-toi en quelques secondes.', 'Play', 'Pick a category or the daily challenge and start in seconds.'],
   ['🪙', 'Obtiens des points', 'Chaque bonne réponse te rapporte de l’XP, des points et des trophées virtuels.', 'Earn points', 'Every right answer earns you virtual XP, points and trophies.'],
@@ -194,10 +219,20 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
       </section>
 
       <section className="esp-cats">
-        <h2>{tr('6 univers de questions', '6 question universes')}</h2>
-        <div className="esp-cats-row">
-          {CATS.map(([id, label, en]) => <div key={id}><img src={`/assets/${id}.webp`} alt="" loading="lazy" draggable="false" /><span>{tr(label, en)}</span></div>)}
-        </div>
+        <h2>{tr('6 univers à conquérir', '6 universes to conquer')}</h2>
+        {CATS.map((c, i) => (
+          <article key={c.img} className={`esp-cat ${c.tone}${i % 2 ? ' alt' : ''}`}>
+            <div className="esp-cat-art"><img src={`/assets/${c.img}.webp`} alt={tr(c.fr, c.en)} loading="lazy" decoding="async" draggable="false" /></div>
+            <div className="esp-cat-body">
+              <small>{tr(`UNIVERS ${i + 1} / 6`, `UNIVERSE ${i + 1} / 6`)}</small>
+              <h3>{tr(c.fr, c.en)}</h3>
+              <p>{tr(...c.txt)}</p>
+              <p className="esp-cat-ch">⚔️ {tr(...c.challenge)}</p>
+              <p className="esp-cat-why">💡 {tr(...c.why)}</p>
+              <button className="gold-btn" onClick={() => (guest ? onStart() : onChoose('quiz'))}>{guest ? tr('Jouer gratuitement ▶', 'Play for free ▶') : tr('Jouer ▶', 'Play ▶')}</button>
+            </div>
+          </article>
+        ))}
       </section>
 
       <footer className="esp-foot">
