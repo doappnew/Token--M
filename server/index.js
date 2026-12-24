@@ -7,6 +7,7 @@ import { createClient } from '@supabase/supabase-js';
 import jwt from 'jsonwebtoken';
 import { startKeepAlive } from './keepalive.js';
 import { registerGameRoutes } from './game/routes.js';
+import { registerHelpRoutes } from './help/helpRoutes.js';
 import { registerAquaRoutes } from './game/aquaRoutes.js';
 import { registerShopRoutes } from './game/shopRoutes.js';
 import { registerQivaRoutes } from './game/qivaRoutes.js';
@@ -142,6 +143,7 @@ app.get('/api/me', requireAuth, async (req, res) => {
 });
 
 // --- Jeu (parties solo validées par le serveur) ---
+registerHelpRoutes(app, { requireAuth });
 if (supabase) { registerGameRoutes(app, { supabase, requireAuth }); registerAquaRoutes(app, { supabase, requireAuth }); registerShopRoutes(app, { supabase, requireAuth }); const reserve = createReserve({ supabase }); registerQivaRoutes(app, { supabase, requireAuth, reserve }); registerQivaShopRoutes(app, { supabase, requireAuth, reserve }); registerAdminRoutes(app, { supabase, requireAuth }); }
 
 // --- Site (React construit par Vite) ---

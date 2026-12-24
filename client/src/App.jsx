@@ -4,6 +4,7 @@ import Auth from './components/Auth.jsx';
 import { Splash, TermsGate, termsAccepted } from './components/Welcome.jsx';
 import Game from './components/Game.jsx';
 import Shell from './components/Shell.jsx';
+import HelpChat from './components/HelpChat.jsx';
 import AquaHunt from './components/AquaHunt.jsx';
 import MotoRush from './components/MotoRush.jsx';
 import GameSelect from './pages/GameSelect.jsx';
@@ -128,5 +129,5 @@ export default function App() {
     help: <Help />,
     settings: <Settings token={token} player={player} setPlayer={setPlayer} onLogout={logout} onSwitchGame={() => go('games')} />,
   };
-  return <Shell page={page} go={go} player={player} progress={progress}>{pages[page] || pages.home}</Shell>;
+  return <><Shell page={page} go={go} player={player} progress={progress}>{pages[page] || pages.home}</Shell><HelpChat token={token} /></>;
 }

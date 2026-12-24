@@ -1093,3 +1093,17 @@ html,body{max-width:100%;overflow-x:hidden}
 .explanation { margin-top: 14px; }
 .explanation .gold-btn { position: sticky; bottom: 12px; width: 100%; margin-top: 10px; z-index: 2; box-shadow: 0 8px 22px #000a; }
 @media (max-width: 480px) { .quiz-mascot { display: none; } }
+
+/* ---- Assistant d'aide ---- */
+.help-fab { position: fixed; right: 14px; bottom: 84px; z-index: 60; display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 999px; border: 1px solid #ffffff44; background: linear-gradient(180deg, #2a7de1, #1a4fa8); color: #fff; font-weight: 800; font-size: .95rem; box-shadow: 0 8px 22px #000a; cursor: pointer; }
+.help-chat { position: fixed; inset: auto 0 0 0; z-index: 70; height: min(78vh, 560px); display: flex; flex-direction: column; background: #071d2b; border: 1px solid #ffffff30; border-radius: 20px 20px 0 0; box-shadow: 0 -12px 40px #000c; max-width: 520px; margin: 0 auto; }
+.help-chat-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #ffffff22; }
+.help-chat-head button { background: #ffffff18; color: #fff; border: 0; width: 34px; height: 34px; border-radius: 50%; font-size: 1rem; cursor: pointer; }
+.help-chat-body { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.help-chat-body p { margin: 0; padding: 9px 12px; border-radius: 14px; max-width: 88%; line-height: 1.35; font-size: .95rem; white-space: pre-wrap; }
+.help-bot { background: #12384f; align-self: flex-start; }
+.help-me { background: #2a7de1; align-self: flex-end; }
+.help-sugg { align-self: flex-start; text-align: left; background: transparent; color: #ffd466; border: 1px solid #ffd46666; border-radius: 14px; padding: 8px 12px; font-size: .9rem; cursor: pointer; }
+.help-chat-form { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #ffffff22; }
+.help-chat-form input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid #ffffff33; background: #0c2a3c; color: #fff; font-size: 1rem; }
+.help-chat-form .gold-btn { padding: 0 18px; }
