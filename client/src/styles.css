@@ -1107,3 +1107,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .help-chat-form { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #ffffff22; }
 .help-chat-form input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid #ffffff33; background: #0c2a3c; color: #fff; font-size: 1rem; }
 .help-chat-form .gold-btn { padding: 0 18px; }
+
+.help-fab.in-game { bottom: 78px; padding: 8px 12px; font-size: .85rem; opacity: .95; }
+.daily-rule { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: #ffd46614; border: 1px solid #ffd46655; font-size: .88rem; line-height: 1.35; }
+.daily-rule span { flex: 1 1 220px; }
+.daily-rule .gold-btn { padding: 8px 14px; font-size: .9rem; }

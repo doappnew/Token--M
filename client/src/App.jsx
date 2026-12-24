@@ -82,9 +82,10 @@ export default function App() {
     );
   }
 
+  const help = <HelpChat token={token} inGame={!!playing} />;
   if (!game && view === 'admin' && isAdmin) return <Admin token={token} onExit={() => setView(null)} />;
-  if (!game && view === 'wallet') return <Wallet token={token} onExit={() => setView(null)} />;
-  if (!game) return <GameSelect player={player} progress={progress} onChoose={(id, ch) => { setOpenDaily(id === 'moto' && !!ch); setGame(id); setPage('home'); }} onWallet={() => setView('wallet')} onAdmin={isAdmin ? () => setView('admin') : undefined} onLogout={logout} />;
+  if (!game && view === 'wallet') return <><Wallet token={token} onExit={() => setView(null)} />{help}</>;
+  if (!game) return <><GameSelect player={player} progress={progress} onChoose={(id, ch) => { setOpenDaily(id === 'moto' && !!ch); setGame(id); setPage('home'); }} onWallet={() => setView('wallet')} onAdmin={isAdmin ? () => setView('admin') : undefined} onLogout={logout} />{help}</>;
 
   if (game === 'moto' || game === 'aqua') {
     if (inGame) {
@@ -97,13 +98,14 @@ export default function App() {
       rewards: <Wallet token={token} embedded onExit={() => {}} />,
       profile: <Profile token={token} player={player} progress={progress} />,
       friends: <Friends />, help: <Help />, rankings: <Rankings token={token} />,
-      settings: <Settings token={token} player={player} setPlayer={setPlayer} onLogout={logout} onSwitchGame={() => go('games')} />,
+      settings: <Settings token={token} player={player} setPlayer={setPlayer} onLogout={logout} onSwitchGame={() => go('games')} onHelp={() => go('help')} />,
     };
-    return <Shell page={page} go={go} player={player} progress={progress}>{gp[page] || gp.home}</Shell>;
+    return <><Shell page={page} go={go} player={player} progress={progress}>{gp[page] || gp.home}</Shell>{help}</>;
   }
 
   if (playing) {
     return (
+      <>
       <Game
         key={playing.daily ? 'daily' : `${playing.category}-${playing.mode}`}
         token={token}
@@ -115,6 +117,8 @@ export default function App() {
         onRecharge={() => { setPlaying(null); setPage('home'); setFocusShop((n) => n + 1); }}
         onExit={() => { setPlaying(null); refreshProgress(); }}
       />
+      {help}
+      </>
     );
   }
 
@@ -127,7 +131,7 @@ export default function App() {
     profile: <Profile token={token} player={player} progress={progress} />,
     friends: <Friends />,
     help: <Help />,
-    settings: <Settings token={token} player={player} setPlayer={setPlayer} onLogout={logout} onSwitchGame={() => go('games')} />,
+    settings: <Settings token={token} player={player} setPlayer={setPlayer} onLogout={logout} onSwitchGame={() => go('games')} onHelp={() => go('help')} />,
   };
-  return <><Shell page={page} go={go} player={player} progress={progress}>{pages[page] || pages.home}</Shell><HelpChat token={token} /></>;
+  return <><Shell page={page} go={go} player={player} progress={progress}>{pages[page] || pages.home}</Shell>{help}</>;
 }

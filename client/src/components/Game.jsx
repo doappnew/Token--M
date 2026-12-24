@@ -182,7 +182,7 @@ export default function Game({ token, category, mode, daily, level, onExit, onFi
   );
 
   if (error) {
-    return shell(<div className="state" role="alert"><p>{error}</p>{errorCode === 'not_enough_coins' && onRecharge && <button className="gold-btn glow" onClick={onRecharge}>{tr('⚡ Recharger avec Pi', '⚡ Top up with Pi')}</button>}<button className="ghost-btn" onClick={onExit}>{tr('Retour', 'Back')}</button></div>);
+    return shell(<div className="state" role="alert"><p>{error}</p>{['not_enough_coins', 'daily_already_played'].includes(errorCode) && onRecharge && <button className="gold-btn glow" onClick={onRecharge}>{tr('⚡ Recharger avec Pi', '⚡ Top up with Pi')}</button>}<button className="ghost-btn" onClick={onExit}>{tr('Retour', 'Back')}</button></div>);
   }
   if (showResult && result) return shell(<Result result={result} daily={daily} onHome={onExit} onReplay={() => setRun((n) => n + 1)} onRecharge={onRecharge} />);
   if (!q) return shell(<p className="state" role="status">{tr('Préparation de la partie…', 'Getting the game ready…')}</p>);

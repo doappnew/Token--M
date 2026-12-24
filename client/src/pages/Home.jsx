@@ -14,7 +14,13 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
   const board = useApi('/api/game/leaderboard', token);
   const rewards = useApi('/api/game/rewards', token);
 
-  React.useEffect(() => { if (scrollToShop) setTimeout(() => document.getElementById('qiva-shop')?.scrollIntoView({ behavior: 'smooth' }), 200); }, [scrollToShop]);
+  // La page se charge par morceaux : on revise la position plusieurs fois, jusqu'à ce que les coffres soient en haut de l'écran.
+  const goShop = React.useCallback(() => {
+    let stop = false; const halt = () => { stop = true; };
+    window.addEventListener('touchstart', halt, { once: true });
+    [60, 350, 800, 1500, 2600].forEach((ms) => setTimeout(() => { if (!stop) document.getElementById('qiva-shop')?.scrollIntoView({ block: 'start' }); }, ms));
+  }, []);
+  React.useEffect(() => { if (scrollToShop) goShop(); }, [scrollToShop, goShop]);
   React.useEffect(() => { if (scrollToCategories) catRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [scrollToCategories]);
 
   const count = (id) => cats.data?.categories.find((c) => c.id === id)?.questions ?? 0;
@@ -42,9 +48,9 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
                 <>
                   <div className="timer">◷ {tr('Se renouvelle dans', 'Renews in')} {countdownLang(d.resetsInSeconds, lang)}</div>
                   {d.finished ? (
-                    <div className="daily-done">{tr('Défi terminé · score', 'Challenge finished · score')} {d.score}. {tr('Reviens demain !', 'Come back tomorrow!')}</div>
+                    <div className="daily-done">{tr('Défi terminé · score', 'Challenge finished · score')} {d.score}. {tr('Reviens demain pour le nouveau défi gratuit.', 'Come back tomorrow for the new free challenge.')}</div>
                   ) : d.played ? (
-                    <div className="daily-done">{tr('Tentative déjà utilisée aujourd’hui. Reviens demain !', 'Attempt already used today. Come back tomorrow!')}</div>
+                    <div className="daily-done">{tr('Tu as déjà utilisé ton défi gratuit aujourd’hui. Il se renouvelle chaque jour.', 'You already used today’s free challenge. It renews every day.')}</div>
                   ) : (
                     <button className="gold-btn" onClick={onDaily}>{tr('Jouer gratuitement', 'Play for free')} <span aria-hidden="true">➜</span></button>
                   )}
@@ -53,6 +59,11 @@ export default function Home({ token, progress, go, onPlay, onDaily, scrollToCat
             </State>
           </div>
           <Img name="trophee-or" alt="" width={364} height={385} />
+        </div>
+
+        <div className="daily-rule" role="note">
+          <span>🎁 {tr('Chaque défi gratuit se joue une seule fois par jour et se renouvelle chaque jour. Pour continuer à jouer maintenant, recharge du QIVA avec Pi.', 'Each free challenge can be played once a day and renews every day. To keep playing now, top up QIVA with Pi.')}</span>
+          <button className="gold-btn" onClick={goShop}>⚡ {tr('Recharger avec Pi', 'Top up with Pi')}</button>
         </div>
 
         <div className="dlv" aria-label={tr('Défis du jour par niveau', 'Daily challenges by level')}>

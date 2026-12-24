@@ -35,7 +35,7 @@ export function Help() {
   );
 }
 
-export function Settings({ token, player, setPlayer, onLogout, onSwitchGame }) {
+export function Settings({ token, player, setPlayer, onLogout, onSwitchGame, onHelp }) {
   const { tr, lang } = useLang();
   return (
     <section className="content-page">
@@ -47,6 +47,7 @@ export function Settings({ token, player, setPlayer, onLogout, onSwitchGame }) {
         <div><b>Notifications</b><span>{tr('Bientôt disponible', 'Coming soon')}</span></div>
       </div>
       <p className="muted-text center"><a href="/privacy">{tr('Confidentialité', 'Privacy')}</a> · <a href="/terms">{tr('Conditions d’utilisation', 'Terms of use')}</a></p>
+      {onHelp && <button className="ghost-btn wide" onClick={onHelp}>? {tr('Centre d’aide', 'Help center')}</button>}
       {onSwitchGame && <button className="ghost-btn wide" onClick={onSwitchGame}>▦ {tr('Changer de jeu', 'Switch game')}</button>}
       <button className="ghost-btn wide" onClick={onLogout}>{tr('Se déconnecter', 'Sign out')}</button>
     </section>

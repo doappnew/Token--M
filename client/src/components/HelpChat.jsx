@@ -3,7 +3,7 @@ import { readToken } from '../api.js';
 import { useLang } from '../i18n.js';
 
 // Assistant d'aide : bulle flottante → fenêtre de discussion. La réponse arrive en continu, mot après mot.
-export default function HelpChat({ token }) {
+export default function HelpChat({ token, inGame = false }) {
   const { tr, lang } = useLang();
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState([]);
@@ -49,7 +49,7 @@ export default function HelpChat({ token }) {
 
   return (
     <>
-      {!open && <button className="help-fab" onClick={() => setOpen(true)} aria-label={tr('Ouvrir l’aide', 'Open help')}>💬<span>{tr('Aide', 'Help')}</span></button>}
+      {!open && <button className={`help-fab${inGame ? ' in-game' : ''}`} onClick={() => setOpen(true)} aria-label={tr('Ouvrir l’aide', 'Open help')}>💬<span>{tr('Aide', 'Help')}</span></button>}
       {open && (
         <div className="help-chat" role="dialog" aria-label={tr('Assistant d’aide', 'Help assistant')}>
           <div className="help-chat-head">

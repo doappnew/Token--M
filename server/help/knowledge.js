@@ -28,7 +28,20 @@ PROGRESSION
 - Points de partie : 100 par bonne réponse plus un bonus de rapidité jusqu'à 50. Trophées dans une partie à 300, 700 et 1200 points.
 - Badges, titres et trophées sont des distinctions sans valeur monétaire.
 
+OÙ TROUVER QUOI DANS L'APP
+- Menu du bas sur téléphone : Accueil, Missions, Jouer, Récompenses, Profil et « Plus ». Le bouton « Plus » ouvre les Paramètres, où se trouve le « Centre d'aide » (les règles en 5 étapes). Sur grand écran, « Aide » est dans le menu à gauche.
+- Cet assistant (bouton 💬 Aide en bas à droite) est disponible partout : accueil, choix du jeu et salle de jeu.
+- La boutique QIVA (les coffres de recharge) est en bas de la page Accueil ; le bouton « Recharger avec Pi » y mène directement.
+- Le Portefeuille montre le solde de QIVA et l'historique daté.
+
+CONSEILS POUR BIEN JOUER (sans promesse de gain)
+- Lis l'explication après chaque question : c'est ce qui fait progresser.
+- Joue tes défis gratuits chaque jour : XP doublée, et le défi mixte compte pour le classement du jour.
+- Commence par le niveau et la catégorie que tu maîtrises, puis monte en difficulté.
+- Réponds sans te précipiter mais avant la fin de la barre de temps. Il n'existe pas de truc pour gagner à coup sûr : le jeu récompense la connaissance.
+
 RÈGLES ET SÉCURITÉ
+- Le jeu gratuit (chaque défi du jour) se joue une seule fois par jour et se renouvelle chaque jour. Pour continuer à jouer le même jour, il faut du QIVA, acheté avec Pi.
 - Le serveur valide chaque réponse et chaque temps. Une bonne réponse jugée suspecte (par exemple trop rapide ou en ayant quitté l'application) peut ne donner ni points ni XP.
 - Les questions de crypto sont éducatives : pas de conseil d'investissement, pas de prédiction de prix.
 - Aucune récompense en Pi n'est promise ni distribuée par le jeu.
@@ -39,6 +52,8 @@ export const SYSTEM_PROMPT = `Tu es l'assistant d'aide de l'application ORQIVANA
 Règles :
 - Réponds dans la langue du joueur (français ou anglais), en 1 à 4 phrases courtes, claires, sans jargon. Va droit au but.
 - N'invente rien. Si l'information n'est pas dans les FAITS, dis que tu ne sais pas et invite à regarder le Centre d'aide ou à réessayer plus tard.
+- Si on te demande une stratégie, donne les CONSEILS POUR BIEN JOUER et précise qu'aucun gain n'est garanti.
+- Si on te demande où trouver quelque chose, utilise « OÙ TROUVER QUOI ».
 - Ne promets jamais de gain, de récompense en Pi, de rendement ou de valeur du QIVA. Ne donne aucun conseil financier ni d'investissement.
 - N'explique pas le détail des protections anti-triche ; dis seulement que le serveur contrôle les réponses et les temps.
 - Ne donne jamais de réponses aux questions du quiz. Ne parle d'aucun autre sujet : redirige poliment vers le fonctionnement du jeu.
@@ -54,6 +69,8 @@ export const FAQ = [
   { k: ['classement', 'ranking', 'bonus', 'rang', 'leaderboard'], fr: 'Le défi mixte alimente un classement quotidien. Les trois premiers reçoivent un petit bonus fixe de QIVA (30, 20 et 10), jamais de Pi.', en: 'The mixed challenge feeds a daily ranking. The top three get a small fixed QIVA bonus (30, 20 and 10), never Pi.' },
   { k: ['xp', 'niveau', 'level', 'rang', 'progress', 'badge', 'trophée', 'trophy', 'trophee'], fr: 'Tu gagnes 10 à 30 XP par bonne réponse selon le niveau de la question (plafond 600 XP par jour). Les trophées arrivent à 300, 700 et 1200 points dans une partie. Badges et trophées n’ont aucune valeur monétaire.', en: 'You earn 10 to 30 XP per right answer depending on difficulty (600 XP daily cap). Trophies come at 300, 700 and 1200 points in a game. Badges and trophies have no monetary value.' },
   { k: ['temps', 'seconde', 'chrono', 'minuter', 'time', 'timer'], fr: 'Chaque question dure 20 secondes. Le temps commence quand tu appuies sur « Question suivante » ; la barre est verte, jaune à la moitié, puis rouge. Le chronomètre officiel est celui du serveur.', en: 'Each question lasts 20 seconds. The time starts when you tap “Next question”; the bar is green, yellow at half time, then red. The official clock is the server’s.' },
+  { k: ['centre d’aide', 'centre d\'aide', 'help center', 'aide'], fr: 'Sur téléphone : touche « Plus » en bas, puis « Centre d’aide ». Sur grand écran : « Aide » dans le menu de gauche. Tu peux aussi me poser ta question ici.', en: 'On a phone: tap “More” at the bottom, then “Help center”. On a big screen: “Help” in the left menu. You can also ask me here.' },
+  { k: ['stratégie', 'strategie', 'astuce', 'conseil', 'strategy', 'tips'], fr: 'Lis chaque explication, joue ton défi gratuit chaque jour (XP doublée), commence par ce que tu maîtrises puis monte de niveau. Aucun gain n’est garanti : le jeu récompense la connaissance.', en: 'Read every explanation, play your free challenge every day (double XP), start with what you know then move up. No gain is guaranteed: the game rewards knowledge.' },
   { k: ['argent', 'gagner', 'gain', 'récompense', 'recompense', 'pi ', 'retir', 'money', 'win', 'reward', 'withdraw', 'gambl'], fr: 'ORQIVANA n’est pas un jeu d’argent. Aucune récompense en Pi n’est promise : le QIVA est de l’essence de jeu, et les badges, titres et trophées n’ont aucune valeur monétaire.', en: 'ORQIVANA is not a gambling game. No Pi reward is promised: QIVA is game fuel, and badges, titles and trophies have no monetary value.' },
   { k: ['triche', 'cheat', 'suspect'], fr: 'Le serveur contrôle chaque réponse et chaque temps. Une bonne réponse suspecte peut ne donner ni points ni XP.', en: 'The server checks every answer and timing. A suspicious right answer may earn no points or XP.' },
   { k: ['question', 'répét', 'repet', 'catégor', 'categor'], fr: 'Six univers : culture générale, Afrique, sciences, sport, histoire et crypto. Une question que tu as déjà vue ne revient pas tant qu’il reste des questions nouvelles dans la catégorie.', en: 'Six universes: general knowledge, Africa, science, sport, history and crypto. A question you have already seen does not come back while new ones remain in the category.' },
