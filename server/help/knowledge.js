@@ -1,7 +1,7 @@
 // Règles de l'app, source unique pour l'assistant d'aide (IA Gemini + réponses de secours sans IA).
 // Ne contient AUCUN détail des protections anti-triche, ni secret, ni promesse de gain.
 export const FACTS_FR = `
-ORQIVANA est un jeu-quiz éducatif sur Pi Network. Six univers : culture générale, Afrique, sciences et technologies, sport, histoire et civilisations, crypto/web3. Quatre niveaux : débutant, intermédiaire, avancé, expert.
+ORQIVANA est un jeu-quiz éducatif sur Pi Network. Dix univers : culture générale, cinq continents (Afrique, Europe, Asie, Amériques, Océanie), sciences et technologies, sport, histoire et civilisations, crypto/web3. Quatre niveaux : débutant, intermédiaire, avancé, expert.
 
 JOUER
 - Chaque partie compte 10 questions à 4 choix. Chaque question dispose de 12 à 15 secondes selon la difficulté (débutant 15 s, intermédiaire 14 s, avancé et expert 12 s). Le chronomètre officiel est celui du serveur.
@@ -73,7 +73,7 @@ export const FAQ = [
   { k: ['stratégie', 'strategie', 'astuce', 'conseil', 'strategy', 'tips'], fr: 'Lis chaque explication, joue ton défi gratuit chaque jour (XP doublée), commence par ce que tu maîtrises puis monte de niveau. Aucun gain n’est garanti : le jeu récompense la connaissance.', en: 'Read every explanation, play your free challenge every day (double XP), start with what you know then move up. No gain is guaranteed: the game rewards knowledge.' },
   { k: ['argent', 'gagner', 'gain', 'récompense', 'recompense', 'pi ', 'retir', 'money', 'win', 'reward', 'withdraw', 'gambl'], fr: 'ORQIVANA n’est pas un jeu d’argent. Aucune récompense en Pi n’est promise : le QIVA est de l’essence de jeu, et les badges, titres et trophées n’ont aucune valeur monétaire.', en: 'ORQIVANA is not a gambling game. No Pi reward is promised: QIVA is game fuel, and badges, titles and trophies have no monetary value.' },
   { k: ['triche', 'cheat', 'suspect'], fr: 'Le serveur contrôle chaque réponse et chaque temps. Une bonne réponse suspecte peut ne donner ni points ni XP.', en: 'The server checks every answer and timing. A suspicious right answer may earn no points or XP.' },
-  { k: ['question', 'répét', 'repet', 'catégor', 'categor'], fr: 'Six univers : culture générale, Afrique, sciences, sport, histoire et crypto. Une question que tu as déjà vue ne revient pas tant qu’il reste des questions nouvelles dans la catégorie.', en: 'Six universes: general knowledge, Africa, science, sport, history and crypto. A question you have already seen does not come back while new ones remain in the category.' },
+  { k: ['question', 'répét', 'repet', 'catégor', 'categor'], fr: 'Dix univers : culture générale, Afrique, Europe, Asie, Amériques, Océanie, sciences, sport, histoire et crypto. Une question que tu as déjà vue ne revient pas tant qu’il reste des questions nouvelles dans la catégorie.', en: 'Ten universes: general knowledge, Africa, Europe, Asia, the Americas, Oceania, science, sport, history and crypto. A question you have already seen does not come back while new ones remain in the category.' },
 ];
 export const FALLBACK_FR = 'Je n’ai pas la réponse précise à cette question. Essaie par exemple : « Comment gagner du QIVA ? », « Comment marche le défi du jour ? » ou « Comment fonctionne le temps ? ».';
 export const FALLBACK_EN = 'I do not have a precise answer to that. Try for example: “How do I get QIVA?”, “How does the daily challenge work?” or “How does the timer work?”.';

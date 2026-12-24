@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import jwt from 'jsonwebtoken';
 import { startKeepAlive } from './keepalive.js';
+import { seedQuestions } from './seedQuestions.js';
 import { registerGameRoutes } from './game/routes.js';
 import { registerHelpRoutes } from './help/helpRoutes.js';
 import { registerAquaRoutes } from './game/aquaRoutes.js';
@@ -156,4 +157,5 @@ if (fs.existsSync(dist)) {
 app.listen(PORT, () => {
   console.log(`server: démarré sur le port ${PORT}`);
   startKeepAlive();
+  if (supabase) seedQuestions(supabase);
 });

@@ -36,7 +36,7 @@ export function Splash({ onDone }) {
           <p className="tagline">{taglineFor(lang)}</p>
         </div>
         <div className="sp-cats" aria-hidden="true">
-          {['culture-generale', 'afrique', 'sciences-technologies', 'sport', 'histoire-civilisations', 'crypto-web3'].map((c) => <img key={c} src={`/assets/${c}.webp`} alt="" draggable="false" />)}
+          {['culture-generale', 'afrique', 'europe', 'asie', 'ameriques', 'oceanie', 'sciences-technologies', 'sport', 'histoire-civilisations', 'crypto-web3'].map((c) => <img key={c} src={`/assets/${c}.webp`} alt="" draggable="false" />)}
         </div>
         <div className="sp-bar" aria-hidden="true"><span /></div>
         <small>{tr('Touche pour continuer', 'Tap to continue')}</small>

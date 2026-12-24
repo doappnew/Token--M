@@ -8,6 +8,10 @@ export const asset = (name) => `/assets/${name}.webp`;
 export const CATEGORIES = {
   culture:  { label: 'Culture générale',         desc: 'Testez vos connaissances !', img: 'culture-generale',       tone: 'blue' },
   afrique:  { label: 'Afrique',                  desc: 'Découvrez notre continent !', img: 'afrique',                tone: 'green' },
+  europe:   { label: 'Europe',                   desc: 'Un continent, mille histoires !', img: 'europe',             tone: 'blue' },
+  asie:     { label: 'Asie',                     desc: 'Du Japon à l’Arabie !',       img: 'asie',                   tone: 'orange' },
+  ameriques:{ label: 'Amériques',                desc: 'Du Canada à la Patagonie !',  img: 'ameriques',              tone: 'lime' },
+  oceanie:  { label: 'Océanie',                  desc: 'Îles, récifs et peuples du Pacifique !', img: 'oceanie',     tone: 'cyan' },
   sciences: { label: 'Sciences & technologies',  desc: 'Explorez le savoir !',        img: 'sciences-technologies',  tone: 'cyan' },
   sport:    { label: 'Sport',                    desc: 'Testez vos compétences !',    img: 'sport',                  tone: 'lime' },
   histoire: { label: 'Histoire & civilisations', desc: 'Voyagez dans le temps !',     img: 'histoire-civilisations', tone: 'orange' },
@@ -34,6 +38,8 @@ export function countdown(seconds) {
 // Libellés anglais (le français reste la langue d'origine).
 const CAT_EN = {
   culture: ['General knowledge', 'Test your knowledge!'], afrique: ['Africa', 'Discover our continent!'],
+  europe: ['Europe', 'One continent, a thousand stories!'], asie: ['Asia', 'From Japan to Arabia!'],
+  ameriques: ['The Americas', 'From Canada to Patagonia!'], oceanie: ['Oceania', 'Islands, reefs and peoples of the Pacific!'],
   sciences: ['Science & technology', 'Explore knowledge!'], sport: ['Sport', 'Test your skills!'],
   histoire: ['History & civilizations', 'Travel through time!'], crypto: ['Crypto, blockchain & Web3', 'Learn without speculating.'],
 };

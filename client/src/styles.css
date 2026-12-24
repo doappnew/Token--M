@@ -1159,3 +1159,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .splash .sp-logo { width: 132px; height: 132px; border-radius: 50%; filter: drop-shadow(0 10px 22px rgba(0, 10, 50, .6)); animation: sp-pop .8s cubic-bezier(.2,1.3,.4,1) both; }
 .splash .sp-hero { width: min(52vw, 210px); }
 .splash .sp-title { margin-top: 4px; }
+
+/* Splash : 10 catégories sur deux lignes */
+.sp-cats { flex-wrap: wrap; justify-content: center; max-width: 330px; }
+.sp-cats img { width: clamp(34px, 9.5vw, 48px); }

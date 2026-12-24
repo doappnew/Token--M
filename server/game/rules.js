@@ -1,6 +1,6 @@
 // Règles du jeu : fonctions pures, testées dans test/rules.test.js.
 export const LEVELS = ['debutant', 'intermediaire', 'avance', 'expert'];
-export const CATEGORIES = ['culture', 'afrique', 'sciences', 'sport', 'histoire', 'crypto'];
+export const CATEGORIES = ['culture', 'afrique', 'europe', 'asie', 'oceanie', 'ameriques', 'sciences', 'sport', 'histoire', 'crypto'];
 export const XP_PER_CORRECT = { debutant: 10, intermediaire: 15, avance: 20, expert: 30 };
 export const DAILY_XP_CAP = 600;
 export const GRACE_MS = 2500;

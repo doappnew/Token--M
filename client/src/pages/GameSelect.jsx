@@ -90,6 +90,22 @@ const CATS = [
     txt: ['Royaumes, empires, résistances, indépendances, peuples et paysages : un voyage dans l’histoire et la vie du continent.', 'Kingdoms, empires, resistance, independence, peoples and landscapes: a journey through the continent’s history and life.'],
     challenge: ['Le défi : réussir les questions d’histoire africaine, souvent absentes des manuels.', 'The challenge: ace the African history questions, often missing from textbooks.'],
     why: ['Pourquoi c’est important : connaître son histoire, c’est savoir d’où l’on vient et où l’on peut aller.', 'Why it matters: knowing your history means knowing where you come from and where you can go.'] },
+  { img: 'europe', tone: 'blue', fr: 'Europe', en: 'Europe',
+    txt: ['Capitales, fleuves, monuments, révolutions et traités : un voyage à travers le continent des mille histoires.', 'Capitals, rivers, monuments, revolutions and treaties: a journey across the continent of a thousand stories.'],
+    challenge: ['Le défi : situer les pays, les villes et les grandes dates de l’Europe.', 'The challenge: place Europe’s countries, cities and key dates.'],
+    why: ['Pourquoi c’est important : l’Europe a façonné une grande partie de l’histoire mondiale moderne.', 'Why it matters: Europe shaped a large part of modern world history.'] },
+  { img: 'asie', tone: 'orange', fr: 'Asie', en: 'Asia',
+    txt: ['Du Japon à l’Arabie, de l’Himalaya à l’Indonésie : empires, géants démographiques, cultures et paysages du plus grand continent.', 'From Japan to Arabia, from the Himalayas to Indonesia: empires, demographic giants, cultures and landscapes of the largest continent.'],
+    challenge: ['Le défi : retrouver les capitales, les dynasties et les records géographiques.', 'The challenge: find the capitals, dynasties and geographic records.'],
+    why: ['Pourquoi c’est important : l’Asie abrite plus de la moitié de l’humanité.', 'Why it matters: Asia is home to more than half of humanity.'] },
+  { img: 'ameriques', tone: 'lime', fr: 'Amériques', en: 'The Americas',
+    txt: ['Du Canada à la Patagonie : civilisations précolombiennes, indépendances, fleuves géants et grandes métropoles.', 'From Canada to Patagonia: pre-Columbian civilizations, independence, giant rivers and great cities.'],
+    challenge: ['Le défi : distinguer l’Amérique du Nord, centrale et du Sud, et leurs histoires.', 'The challenge: tell North, Central and South America apart, and their histories.'],
+    why: ['Pourquoi c’est important : les Amériques relient des peuples et des cultures du monde entier.', 'Why it matters: the Americas link peoples and cultures from all over the world.'] },
+  { img: 'oceanie', tone: 'cyan', fr: 'Océanie', en: 'Oceania',
+    txt: ['Australie, Nouvelle-Zélande et îles du Pacifique : récifs, peuples premiers, volcans et navigateurs.', 'Australia, New Zealand and the Pacific islands: reefs, first peoples, volcanoes and navigators.'],
+    challenge: ['Le défi : connaître les capitales et les îles que l’on oublie trop souvent.', 'The challenge: know the capitals and islands that are too often forgotten.'],
+    why: ['Pourquoi c’est important : l’Océanie est la région la plus insulaire du monde, et l’une des plus fragiles face au climat.', 'Why it matters: Oceania is the most island-rich region on Earth, and one of the most exposed to climate change.'] },
   { img: 'sciences-technologies', tone: 'cyan', fr: 'Sciences & technologies', en: 'Science & technology',
     txt: ['Corps humain, espace, énergie, informatique, découvertes : explore comment fonctionne le monde et ce qui le change.', 'Human body, space, energy, computing, discoveries: explore how the world works and what is changing it.'],
     challenge: ['Le défi : comprendre vite, répondre juste, et repérer le vrai du faux.', 'The challenge: understand fast, answer right, and tell fact from fiction.'],
@@ -165,7 +181,7 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
         <div className="esp-hero-text">
           <span className="esp-badge">🏆 {tr('LE QUIZ QUI T’APPREND L’AFRIQUE ET LE MONDE', 'THE QUIZ THAT TEACHES YOU AFRICA AND THE WORLD')}</span>
           <h1>{tr(<>Es-tu <span>plus fort</span> que le monde ?</>, <>Are you <span>smarter</span> than the world?</>)}</h1>
-          <p>{tr('Un défi gratuit chaque jour. 6 univers, des questions d’histoire africaine, un classement du jour.', 'One free challenge every day. 6 universes, African history questions, a daily leaderboard.')}</p>
+          <p>{tr('Un défi gratuit chaque jour. 10 univers dont les 5 continents, un classement du jour.', 'One free challenge every day. 10 universes including the 5 continents, a daily leaderboard.')}</p>
           <div className="esp-cta">
             <button className="gold-btn esp-big glow" onClick={() => (guest ? onStart() : first && onChoose(first.id))}>{guest ? tr('▶ Jouer gratuitement', '▶ Play for free') : tr('▶ Jouer maintenant', '▶ Play now')}</button>
             <button className="ghost-btn" onClick={toGames}>{tr('Découvrir ↓', 'Discover ↓')}</button>
@@ -193,7 +209,7 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
       {!guest && <DailyChallenges onChoose={onChoose} only="quiz" />}
 
       <div className="esp-ticker" aria-hidden="true"><div>
-        {[0, 1].map((k) => <span key={k}>{tr('★ QUIZ \u00a0•\u00a0 6 CATÉGORIES \u00a0•\u00a0 DÉFI DU JOUR \u00a0•\u00a0 CLASSEMENTS \u00a0•\u00a0 JOUER • APPRENDRE • DÉCOUVRIR \u00a0•\u00a0', '★ QUIZ \u00a0•\u00a0 6 CATEGORIES \u00a0•\u00a0 DAILY CHALLENGE \u00a0•\u00a0 RANKINGS \u00a0•\u00a0 PLAY • LEARN • DISCOVER \u00a0•\u00a0')}</span>)}
+        {[0, 1].map((k) => <span key={k}>{tr('★ QUIZ \u00a0•\u00a0 10 CATÉGORIES \u00a0•\u00a0 DÉFI DU JOUR \u00a0•\u00a0 CLASSEMENTS \u00a0•\u00a0 JOUER • APPRENDRE • DÉCOUVRIR \u00a0•\u00a0', '★ QUIZ \u00a0•\u00a0 10 CATEGORIES \u00a0•\u00a0 DAILY CHALLENGE \u00a0•\u00a0 RANKINGS \u00a0•\u00a0 PLAY • LEARN • DISCOVER \u00a0•\u00a0')}</span>)}
       </div></div>
 
       <section className="esp-games" ref={games}>
@@ -217,12 +233,12 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
       </section>
 
       <section className="esp-cats">
-        <h2>{tr('6 univers à conquérir', '6 universes to conquer')}</h2>
+        <h2>{tr('10 univers à conquérir', '10 universes to conquer')}</h2>
         {CATS.map((c, i) => (
           <article key={c.img} className={`esp-cat ${c.tone}${i % 2 ? ' alt' : ''}`}>
             <div className="esp-cat-art"><CatVideo name={c.img} label={tr(c.fr, c.en)} /></div>
             <div className="esp-cat-body">
-              <small>{tr(`UNIVERS ${i + 1} / 6`, `UNIVERSE ${i + 1} / 6`)}</small>
+              <small>{tr(`UNIVERS ${i + 1} / ${CATS.length}`, `UNIVERSE ${i + 1} / ${CATS.length}`)}</small>
               <h3>{tr(c.fr, c.en)}</h3>
               <p>{tr(...c.txt)}</p>
               <p className="esp-cat-ch">⚔️ {tr(...c.challenge)}</p>

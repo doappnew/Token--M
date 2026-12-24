@@ -3,9 +3,9 @@
 export const GAMES = [
   {
     id: 'quiz', available: true, icon: '♛', image: 'culture-generale', promo: 'quiz',
-    title: 'ORQIVANA Quiz', tagline: 'Culture, Afrique, sciences, sport, histoire et Web3',
-    text: 'Réponds vite et juste : 6 catégories, 4 niveaux, des modes Solo, Chrono, Survie et un défi chaque jour.',
-    en: { tagline: 'General knowledge, Africa, science, sport, history and Web3', text: 'Answer fast and right: 6 categories, 4 levels, Solo, Chrono and Survival modes, plus a daily challenge.' },
+    title: 'ORQIVANA Quiz', tagline: 'Culture, 5 continents, sciences, sport, histoire et Web3',
+    text: 'Réponds vite et juste : 10 catégories, 4 niveaux, des modes Solo, Chrono, Survie et un défi chaque jour.',
+    en: { tagline: 'General knowledge, 5 continents, science, sport, history and Web3', text: 'Answer fast and right: 10 categories, 4 levels, Solo, Chrono and Survival modes, plus a daily challenge.' },
   },
 ];
 
