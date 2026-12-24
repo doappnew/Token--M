@@ -20,6 +20,6 @@ const sub = (f) => { subs.add(f); return () => subs.delete(f); };
 // Renvoie un traducteur : tr('texte français', 'English text'). Les composants se redessinent au changement de langue.
 export function useLang() {
   const l = useSyncExternalStore(sub, getLang, () => 'fr');
-  return { lang: l, tr: (fr, en) => (l === 'en' && en != null ? en : fr) };
+  return { lang: l, loc: l === 'en' ? 'en-US' : 'fr-FR', tr: (fr, en) => (l === 'en' && en != null ? en : fr) };
 }
 try { document.documentElement.lang = lang; } catch { /* ignoré */ }

@@ -40,6 +40,7 @@ const SLIDES = [
 
 // Visuel principal : les quatre vidéos défilent toutes seules, une à la fois (la suivante démarre à la fin de la précédente).
 function HeroCarousel({ onChoose }) {
+  const { tr } = useLang();
   const [cur, setCur] = React.useState(0);
   const [seen, setSeen] = React.useState(true);
   const box = useRef(null);
@@ -62,7 +63,7 @@ function HeroCarousel({ onChoose }) {
   const open = () => { if (slide.game) onChoose(slide.game); };
   return (
     <div className="esp-car" ref={box}>
-      <div className="esp-car-stage" onClick={open} role={slide.game ? 'button' : undefined} aria-label={slide.game ? `Jouer à ${slide.label}` : undefined}>
+      <div className="esp-car-stage" onClick={open} role={slide.game ? 'button' : undefined} aria-label={slide.game ? `${tr('Jouer à', 'Play')} ${slide.label}` : undefined}>
         {SLIDES.map((sl, i) => (
           <video key={sl.name} ref={(el) => { vids.current[i] = el; }} className={i === cur ? 'on' : ''}
             poster={`/assets/promo/${sl.name}.webp`} muted playsInline preload={i === cur || i === (cur + 1) % SLIDES.length ? 'auto' : 'none'}
@@ -72,19 +73,19 @@ function HeroCarousel({ onChoose }) {
             <source src={`/assets/promo/${sl.name}.mp4`} type="video/mp4" />
           </video>
         ))}
-        <span className="esp-car-label">{slide.label}</span>
+        <span className="esp-car-label">{slide.label.replace('bêta', tr('bêta', 'beta'))}</span>
       </div>
-      <div className="esp-car-dots" role="tablist" aria-label="Choisir une vidéo">
+      <div className="esp-car-dots" role="tablist" aria-label={tr('Choisir une vidéo', 'Choose a video')}>
         {SLIDES.map((sl, i) => <button key={sl.name} role="tab" aria-selected={i === cur} aria-label={sl.label} className={i === cur ? 'on' : ''} onClick={() => setCur(i)} />)}
       </div>
     </div>
   );
 }
 
-const CATS = [['culture-generale', 'Culture générale'], ['afrique', 'Afrique'], ['sciences-technologies', 'Sciences'], ['sport', 'Sport'], ['histoire-civilisations', 'Histoire'], ['crypto-web3', 'Crypto & Web3']];
+const CATS = [['culture-generale', 'Culture générale', 'General knowledge'], ['afrique', 'Afrique', 'Africa'], ['sciences-technologies', 'Sciences', 'Science'], ['sport', 'Sport', 'Sport'], ['histoire-civilisations', 'Histoire', 'History'], ['crypto-web3', 'Crypto & Web3', 'Crypto & Web3']];
 const STEPS = [
   ['🎮', 'Joue', 'Quiz ou chasse sous-marine : choisis ton jeu et lance-toi en quelques secondes.', 'Play', 'Quiz, underwater hunt or moto: pick your game and start in seconds.'],
-  ['🪙', 'Gagne des pièces', 'Chaque bonne réponse et chaque capture te rapportent XP et pièces virtuelles.', 'Earn points', 'Every right answer and every catch earns you XP and points.'],
+  ['🪙', 'Obtiens des points', 'Chaque bonne réponse et chaque capture te rapportent XP, points et trophées virtuels.', 'Earn points', 'Every right answer and every catch earns you virtual XP, points and trophies.'],
   ['🏆', 'Progresse', 'Monte de niveau, réussis les défis du jour et grimpe dans les classements.', 'Level up', 'Gain levels, complete daily challenges and climb the rankings.'],
 ];
 
@@ -122,8 +123,8 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
         <HeroCarousel onChoose={onChoose} />
         <div className="esp-hero-shade" aria-hidden="true" />
         <div className="esp-hero-text">
-          <span className="esp-badge">🏆 PLAY • LEARN • WIN</span>
-          <h1>{tr(<>Joue. <span>Apprends.</span> Gagne.</>, <>Play. <span>Learn.</span> Win.</>)}</h1>
+          <span className="esp-badge">🏆 {tr('JOUER • APPRENDRE • DÉCOUVRIR', 'PLAY • LEARN • DISCOVER')}</span>
+          <h1>{tr(<>Joue. <span>Apprends.</span> Découvre.</>, <>Play. <span>Learn.</span> Discover.</>)}</h1>
           <p>{tr('Des jeux rapides, des défis chaque jour et des classements pour montrer qui tu es.', 'Quick games, daily challenges and rankings to show who you are.')}</p>
           <div className="esp-cta">
             <button className="gold-btn esp-big" onClick={() => first && onChoose(first.id)}>{tr('▶ Jouer maintenant', '▶ Play now')}</button>
@@ -141,7 +142,7 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
         <div className="esp-quick" role="group" aria-label="Accès rapide">
           {GAMES.map((g) => (
             <button key={g.id} className={`esp-chip${g.available ? '' : ' off'}`} disabled={!g.available} onClick={() => onChoose(g.id)}
-              aria-label={g.available ? `Jouer à ${g.title}` : `${g.title}, bientôt disponible`}>
+              aria-label={g.available ? `${tr('Jouer à', 'Play')} ${g.title}` : `${g.title}, ${tr('bientôt disponible', 'coming soon')}`}>
               <span aria-hidden="true">{g.icon}</span><b>{g.title.replace('ORQIVANA ', '')}</b><small>{g.available ? tr('Jouer', 'Play') : tr('Bientôt', 'Soon')}</small>
             </button>
           ))}
@@ -151,7 +152,7 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
       <DailyChallenges onChoose={onChoose} />
 
       <div className="esp-ticker" aria-hidden="true"><div>
-        {[0, 1].map((k) => <span key={k}>★ 2 JEUX &nbsp;•&nbsp; 6 CATÉGORIES &nbsp;•&nbsp; DÉFI DU JOUR &nbsp;•&nbsp; CLASSEMENTS &nbsp;•&nbsp; PLAY • LEARN • WIN &nbsp;•&nbsp;</span>)}
+        {[0, 1].map((k) => <span key={k}>{tr('★ 3 JEUX \u00a0•\u00a0 6 CATÉGORIES \u00a0•\u00a0 DÉFI DU JOUR \u00a0•\u00a0 CLASSEMENTS \u00a0•\u00a0 JOUER • APPRENDRE • DÉCOUVRIR \u00a0•\u00a0', '★ 3 GAMES \u00a0•\u00a0 6 CATEGORIES \u00a0•\u00a0 DAILY CHALLENGE \u00a0•\u00a0 RANKINGS \u00a0•\u00a0 PLAY • LEARN • DISCOVER \u00a0•\u00a0')}</span>)}
       </div></div>
 
       <section className="esp-games" ref={games}>
@@ -167,7 +168,7 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
               <h3>{g.title}</h3>
               <p>{G(g, 'text')}</p>
               {g.available
-                ? <button className="gold-btn" onClick={() => onChoose(g.id)} aria-label={`Jouer à ${g.title}`}>{tr('Jouer ▶', 'Play ▶')}</button>
+                ? <button className="gold-btn" onClick={() => onChoose(g.id)} aria-label={`${tr('Jouer à', 'Play')} ${g.title}`}>{tr('Jouer ▶', 'Play ▶')}</button>
                 : <button className="ghost-btn" disabled>{tr('À venir', 'Soon')}</button>}
             </div>
           </article>
@@ -184,14 +185,14 @@ export default function GameSelect({ player, progress, onChoose, onLogout, onWal
       <section className="esp-cats">
         <h2>{tr('6 univers de questions', '6 question universes')}</h2>
         <div className="esp-cats-row">
-          {CATS.map(([id, label]) => <div key={id}><img src={`/assets/${id}.webp`} alt="" loading="lazy" draggable="false" /><span>{label}</span></div>)}
+          {CATS.map(([id, label, en]) => <div key={id}><img src={`/assets/${id}.webp`} alt="" loading="lazy" draggable="false" /><span>{tr(label, en)}</span></div>)}
         </div>
       </section>
 
       <footer className="esp-foot">
         <b>{APP_NAME}</b>
-        <span>PLAY • LEARN • WIN</span>
-        <small>{tr('Les pièces et points sont virtuels, sans valeur monétaire.', 'Coins and points are virtual, with no monetary value.')}</small>
+        <span>{tr('JOUER • APPRENDRE • DÉCOUVRIR', 'PLAY • LEARN • DISCOVER')}</span>
+        <small>{tr('Pas de jeu d’argent : le QIVA est de l’essence de jeu, achetée en π, qui ne se retire pas. Les défis du jour donnent de l’essence de jeu, pas d’argent. Les points et trophées sont virtuels.', 'No gambling: QIVA is game fuel, bought with π, that cannot be withdrawn. The daily challenges give game fuel, not money. Points and trophies are virtual.')}</small>
         <small><a href="/privacy">{tr('Confidentialité', 'Privacy')}</a> · <a href="/terms">{tr('Conditions d’utilisation', 'Terms of use')}</a></small>
       </footer>
     </div>

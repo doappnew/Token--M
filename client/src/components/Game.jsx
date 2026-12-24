@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
-import { CATEGORIES, MODE_LABEL } from '../brand.js';
+import { CATEGORIES, catLabel, modeLabel } from '../brand.js';
+import { useLang } from '../i18n.js';
 import { Img, XpBar } from './ui.jsx';
 
 function useCountUp(target, ms = 1100) {
@@ -20,35 +21,37 @@ function useCountUp(target, ms = 1100) {
   return v;
 }
 
-const REASONS = { vies: 'Plus de vies', temps: 'Temps écoulé', questions: 'Toutes les questions jouées', qiva: 'Plus de QIVA' };
+const REASONS = { vies: ['Plus de vies', 'No lives left'], temps: ['Temps écoulé', 'Time is up'], questions: ['Toutes les questions jouées', 'All questions played'], qiva: ['Plus de QIVA', 'Out of QIVA'] };
 
 function Result({ result, daily, onHome, onReplay }) {
+  const { tr } = useLang();
   const xp = useCountUp(result.xpEarned);
   const rate = result.answered ? Math.round((result.correct / result.answered) * 100) : 0;
   return (
     <section className="result-card" aria-live="polite">
-      <Img name="trophee-or" alt="Trophée ORQIVANA" width={160} height={150} />
-      <span className="eyebrow">{daily ? 'DÉFI DU JOUR TERMINÉ' : 'PARTIE TERMINÉE'}</span>
-      <h1>{rate >= 70 ? 'Bravo, joueur !' : 'Belle partie !'}</h1>
-      <p>{REASONS[result.reason]} · {result.correct} bonne{result.correct > 1 ? 's' : ''} réponse{result.correct > 1 ? 's' : ''} sur {result.answered}</p>
-      <div className="result-score">+{xp} <small>XP accordées par le serveur</small></div>
-      {result.xpCapped && <p className="muted-text">Limite quotidienne de 600 XP atteinte : reviens demain !</p>}
+      <Img name="trophee-or" alt={tr('Trophée ORQIVANA', 'ORQIVANA trophy')} width={160} height={150} />
+      <span className="eyebrow">{daily ? tr('DÉFI DU JOUR TERMINÉ', 'DAILY CHALLENGE FINISHED') : tr('PARTIE TERMINÉE', 'GAME OVER')}</span>
+      <h1>{rate >= 70 ? tr('Bravo, joueur !', 'Well done, player!') : tr('Belle partie !', 'Nice game!')}</h1>
+      <p>{tr(...(REASONS[result.reason] || ['', '']))} · {tr(`${result.correct} bonne${result.correct > 1 ? 's' : ''} réponse${result.correct > 1 ? 's' : ''} sur ${result.answered}`, `${result.correct} right answer${result.correct > 1 ? 's' : ''} out of ${result.answered}`)}</p>
+      <div className="result-score">+{xp} <small>{tr('XP accordées par le serveur', 'XP granted by the server')}</small></div>
+      {result.xpCapped && <p className="muted-text">{tr('Limite quotidienne de 600 XP atteinte : reviens demain !', 'Daily limit of 600 XP reached: come back tomorrow!')}</p>}
       <div className="stat-grid compact">
-        <div className="stat"><b>{result.score}</b><small>score</small></div>
-        {result.trophies != null && !daily && <div className="stat"><b>{result.trophies} 🏆</b><small>trophées</small></div>}
-        <div className="stat"><b>{rate} %</b><small>réussite</small></div>
-        <div className="stat"><b>{result.progress.level}</b><small>niveau · {result.progress.rank}</small></div>
+        <div className="stat"><b>{result.score}</b><small>{tr('score', 'score')}</small></div>
+        {result.trophies != null && !daily && <div className="stat"><b>{result.trophies} 🏆</b><small>{tr('trophées', 'trophies')}</small></div>}
+        <div className="stat"><b>{rate} %</b><small>{tr('réussite', 'success')}</small></div>
+        <div className="stat"><b>{result.progress.level}</b><small>{tr('niveau', 'level')} · {result.progress.rank}</small></div>
       </div>
       <XpBar p={result.progress} />
       <div className="result-actions">
-        {!daily && <button className="gold-btn" onClick={onReplay}>Rejouer</button>}
-        <button className={daily ? 'gold-btn' : 'ghost-btn'} onClick={onHome}>Retour à l’accueil</button>
+        {!daily && <button className="gold-btn" onClick={onReplay}>{tr('Rejouer', 'Play again')}</button>}
+        <button className={daily ? 'gold-btn' : 'ghost-btn'} onClick={onHome}>{tr('Retour à l’accueil', 'Back to home')}</button>
       </div>
     </section>
   );
 }
 
 export default function Game({ token, category, mode, daily, onExit, onFinished }) {
+  const { tr, lang } = useLang();
   const cat = category ? CATEGORIES[category] : null;
   const [game, setGame] = useState(null);
   const [q, setQ] = useState(null);
@@ -123,7 +126,7 @@ export default function Game({ token, category, mode, daily, onExit, onFinished 
     setQ(nextRef.current); setFb(null); setPicked(-1);
   }
 
-  const label = `${daily ? MODE_LABEL.defi_jour : `${cat?.label} · ${MODE_LABEL[mode]}`}`;
+  const label = `${daily ? modeLabel('defi_jour', lang) : `${catLabel(category, lang)} · ${modeLabel(mode, lang)}`}`;
   const shell = (children) => (
     <div className="game-shell">
       <div className="quiz-wrap">{children}</div>
@@ -131,23 +134,23 @@ export default function Game({ token, category, mode, daily, onExit, onFinished 
   );
 
   if (error) {
-    return shell(<div className="state" role="alert"><p>{error}</p><button className="ghost-btn" onClick={onExit}>Retour</button></div>);
+    return shell(<div className="state" role="alert"><p>{error}</p><button className="ghost-btn" onClick={onExit}>{tr('Retour', 'Back')}</button></div>);
   }
   if (showResult && result) return shell(<Result result={result} daily={daily} onHome={onExit} onReplay={() => setRun((n) => n + 1)} />);
-  if (!q) return shell(<p className="state" role="status">Préparation de la partie…</p>);
+  if (!q) return shell(<p className="state" role="status">{tr('Préparation de la partie…', 'Getting the game ready…')}</p>);
 
   const pct = q.seconds ? (left / q.seconds) * 100 : 0;
   return shell(
     <>
       <div className="quiz-top">
-        <button className="ghost-btn" onClick={onExit}>← Quitter</button>
+        <button className="ghost-btn" onClick={onExit}>{tr('← Quitter', '← Quit')}</button>
         <span className="eyebrow">{label.toUpperCase()}</span>
         <b className="hud">
-          <span>Question {q.position}{q.total ? ` / ${q.total}` : ''}</span>
-          {lives != null && <span className="lives" aria-label={`${lives} vies`}>{'♥'.repeat(lives)}{'♡'.repeat(Math.max(0, 3 - lives))}</span>}
+          <span>{tr('Question', 'Question')} {q.position}{q.total ? ` / ${q.total}` : ''}</span>
+          {lives != null && <span className="lives" aria-label={`${lives} ${tr('vies', 'lives')}`}>{'♥'.repeat(lives)}{'♡'.repeat(Math.max(0, 3 - lives))}</span>}
           {clock != null && <span>⏱ {clock} s</span>}
-          {!daily && <span>Points {pts.score} · 🏆 {pts.trophies}</span>}
-          {pts.qiva > 0 && <span>{pts.qiva} QIVA / question</span>}
+          {!daily && <span>{tr('Points', 'Points')} {pts.score} · 🏆 {pts.trophies}</span>}
+          {pts.qiva > 0 && <span>{pts.qiva} QIVA / {tr('question', 'question')}</span>}
         </b>
       </div>
       <div className="quiz-progress" aria-hidden="true"><i style={{ width: `${fb ? 0 : pct}%`, transition: 'width .25s linear' }} /></div>
@@ -155,7 +158,7 @@ export default function Game({ token, category, mode, daily, onExit, onFinished 
       <div className={`quiz-card ${cat ? cat.tone : 'violet'}`}>
         <div className="quiz-mascot"><Img name="mascotte-orqivana" alt="" width={230} height={230} /></div>
         <div className="quiz-content">
-          <span className="eyebrow">À TOI DE JOUER · {fb ? '' : `${left} s`}</span>
+          <span className="eyebrow">{tr('À TOI DE JOUER', 'YOUR TURN')} · {fb ? '' : `${left} s`}</span>
           <h1>{q.question}</h1>
           <div className="answer-grid">
             {q.options.map((text, i) => {
@@ -170,10 +173,10 @@ export default function Game({ token, category, mode, daily, onExit, onFinished 
           </div>
           {fb && (
             <div className={`explanation ${fb.correct ? 'good' : 'bad'}`} role="status">
-              <b>{fb.newTrophy ? `🏆 Trophée ${fb.trophies} atteint ! Félicitations ! ` : ''}{fb.correct ? (fb.flag ? '✓ Bonne réponse, mais aucune récompense : réponse trop rapide ou onglet quitté pendant la question.' : `✓ Bonne réponse ! +${fb.gainedXp} XP`) : fb.timedOut ? 'Temps écoulé' : 'Pas tout à fait !'}</b>
+              <b>{fb.newTrophy ? tr(`🏆 Trophée ${fb.trophies} atteint ! Félicitations ! `, `🏆 Trophy ${fb.trophies} reached! Congratulations! `) : ''}{fb.correct ? (fb.flag ? tr('✓ Bonne réponse, mais aucune récompense : réponse trop rapide ou onglet quitté pendant la question.', '✓ Right answer, but no reward: answered too fast or left the tab during the question.') : tr(`✓ Bonne réponse ! +${fb.gainedXp} XP`, `✓ Right answer! +${fb.gainedXp} XP`)) : fb.timedOut ? tr('Temps écoulé', 'Time is up') : tr('Pas tout à fait !', 'Not quite!')}</b>
               <p>{fb.explanation}</p>
-              {fb.source && <a href={fb.source} target="_blank" rel="noopener noreferrer">Source</a>}
-              <button className="gold-btn" onClick={next}>{fb.finished ? 'Voir mon résultat' : 'Question suivante'} ➜</button>
+              {fb.source && <a href={fb.source} target="_blank" rel="noopener noreferrer">{tr('Source', 'Source')}</a>}
+              <button className="gold-btn" onClick={next}>{fb.finished ? tr('Voir mon résultat', 'See my result') : tr('Question suivante', 'Next question')} ➜</button>
             </div>
           )}
         </div>

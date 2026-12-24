@@ -1,3 +1,5 @@
+import { getLang } from './i18n.js';
+
 export const ERRORS = {
   invalid_username: 'Pseudo invalide : 3 à 24 caractères (lettres, chiffres, _ . -).',
   too_many_attempts: 'Trop d’essais. Réessayez dans quelques minutes.',
@@ -38,21 +40,48 @@ export const ERRORS = {
   below_min: 'Montant trop faible (minimum affiché plus bas).',
   in_progress: 'Un retrait est déjà en cours. Patiente un instant.',
   send_failed: 'Envoi impossible pour le moment. Ton solde a été remboursé.',
-  testnet_error: 'Le réseau Pi ne répond pas. Réessaie plus tard.',
   not_configured: 'Le retrait n’est pas encore configuré.',
   database_error: 'Le serveur rencontre un problème. Réessaie dans un instant.',
-  disabled: 'Le test de réception n’est pas ouvert pour le moment.',
-  already: 'Tu as déjà ta place dans le test de réception.',
-  full: 'Les 5 places du test sont prises.',
   busy: 'Un envoi est déjà en cours. Réessaie dans une minute.',
-  closed: 'Le test de réception est fermé.',
-  not_testnet: 'Paiement refusé.',
   wallet_mismatch: 'Envoi refusé : portefeuille de l’application différent.',
   missing_scope: 'Autorise l’accès à ton portefeuille Pi (wallet) puis réessaie.',
   uid_mismatch: 'Reconnecte-toi avec le même compte Pi.',
   no_destination: 'Pi n’a pas fourni d’adresse de réception. Réessaie plus tard.',
   a_verifier: 'Envoi en cours de vérification par l’équipe. Ne relance pas.',
 };
+
+export const ERRORS_EN = {
+  invalid_username: 'Invalid username: 3 to 24 characters (letters, digits, _ . -).',
+  too_many_attempts: 'Too many attempts. Try again in a few minutes.',
+  not_enough_coins: 'Not enough QIVA to play. Buy QIVA with π in the shop.',
+  level_locked: 'This level is not unlocked yet.',
+  pi_not_configured: 'Pi payments are not enabled on this server yet.',
+  pi_account_required: 'Sign in with your Pi account to buy QIVA.',
+  payment_mismatch: 'This payment does not match your order.',
+  payment_not_ready: 'Payment not confirmed by Pi yet. Try again in a moment.',
+  already_paid: 'This order is already paid.',
+  sold_out: 'This chest is sold out for now. Try again later.',
+  sale_disabled: 'The QIVA shop is not open.',
+  insufficient: 'Not enough QIVA.',
+  bad_amount: 'Invalid amount.',
+  too_many_requests: 'Slow down: try again in a minute.',
+  server_not_configured: 'The server is not configured yet.',
+  pi_verification_failed: 'Pi could not confirm your account.',
+  pi_unreachable: 'Pi cannot be reached right now.',
+  pi_already_used: 'This Pi account is already linked to another player.',
+  unauthorized: 'Session expired. Please sign in again.',
+  not_enough_questions: 'Not enough questions in this category yet. They are coming soon!',
+  already_answered: 'This question has already been answered.',
+  game_finished: 'This game is over.',
+  daily_already_played: 'You already played today’s challenge. Come back tomorrow!',
+  bad_request: 'Invalid request.',
+  no_attempts_left: 'No ranked attempts left today. Come back tomorrow!',
+  database_error: 'The server has a problem. Try again in a moment.',
+  wallet_mismatch: 'Refused: different app wallet.',
+  missing_scope: 'Allow access to your Pi wallet, then try again.',
+  uid_mismatch: 'Sign in again with the same Pi account.',
+};
+export const errText = (code) => (getLang() === 'en' ? ERRORS_EN[code] : null) || ERRORS[code] || (getLang() === 'en' ? 'Something went wrong. Please try again.' : 'Une erreur est survenue. Réessayez.');
 
 export const STORAGE_KEY = 'orqivana_session';
 export const readToken = () => { try { return localStorage.getItem(STORAGE_KEY) || ''; } catch { return ''; } };
@@ -69,7 +98,7 @@ export async function api(path, { method = 'GET', body, token } = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(ERRORS[data.error] || 'Une erreur est survenue. Réessayez.');
+    const err = new Error(errText(data.error));
     err.code = data.error;
     err.status = res.status;
     throw err;
