@@ -1,23 +1,22 @@
-// Thème : clair par défaut. ?theme=dark ou ?theme=light dans l'adresse, ou le réglage dans Paramètres, change et mémorise le choix.
+// Thème : vert émeraude par défaut. ?theme=emerald | light | dark dans l'adresse change et mémorise le choix (pour comparer).
 import lightCss from './styles.light.css?inline';
+import emeraldCss from './styles.emerald.css?inline';
 
 const KEY = 'orq_theme';
+const CSS = { emerald: emeraldCss, light: lightCss, dark: '' };
 export function getTheme() {
   try {
     const q = new URLSearchParams(window.location.search).get('theme');
-    if (q === 'dark' || q === 'light') localStorage.setItem(KEY, q);
-    return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light';
-  } catch { return 'light'; }
+    if (q && q in CSS) localStorage.setItem(KEY, q);
+    const t = localStorage.getItem(KEY);
+    return t && t in CSS ? t : 'emerald';
+  } catch { return 'emerald'; }
 }
 export function applyTheme() {
   const t = getTheme();
   document.documentElement.dataset.theme = t;
-  if (t === 'light' && !document.getElementById('orq-light')) {
-    const el = document.createElement('style'); el.id = 'orq-light'; el.textContent = lightCss; document.head.appendChild(el);
+  if (CSS[t] && !document.getElementById('orq-theme')) {
+    const el = document.createElement('style'); el.id = 'orq-theme'; el.textContent = CSS[t]; document.head.appendChild(el);
   }
   return t;
-}
-export function switchTheme() {
-  try { localStorage.setItem(KEY, getTheme() === 'light' ? 'dark' : 'light'); } catch { /* sans stockage */ }
-  window.location.reload();
 }

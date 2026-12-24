@@ -11,7 +11,6 @@ export function Logo({ onClick }) {
   const { lang, tr } = useLang();
   return (
     <button className="brand" onClick={onClick} aria-label={`${APP_NAME}, ${tr('accueil', 'home')}`}>
-      <img className="brand-logo" src="/assets/logo-orqivana-rond.webp" alt="" width="44" height="44" style={{ width: 44, height: 44, borderRadius: "50%", flex: 'none' }} />
       <span>{APP_NAME}<small>{taglineFor(lang)}</small></span>
     </button>
   );

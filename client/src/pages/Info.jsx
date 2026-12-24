@@ -1,7 +1,6 @@
 import React from 'react';
 import { SoonCard } from '../components/ui.jsx';
 import { useLang, setLang } from '../i18n.js';
-import { getTheme, switchTheme } from '../theme.js';
 
 export function Friends() {
   const { tr } = useLang();
@@ -45,7 +44,6 @@ export function Settings({ token, player, setPlayer, onLogout, onSwitchGame, onH
         <div><b>{tr('Pseudo', 'Username')}</b><span>{player.username}</span></div>
         <div><b>{tr('Compte Pi', 'Pi account')}</b><span>{tr('Connecté', 'Connected')}</span></div>
         <div><b>{tr('Langue', 'Language')}</b><span>{lang === 'en' ? 'English' : 'Français'} · <button className="ghost-btn" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')}>{lang === 'en' ? 'Français' : 'English'}</button></span></div>
-        <div><b>{tr('Thème', 'Theme')}</b><span>{getTheme() === 'light' ? tr('Clair', 'Light') : tr('Sombre', 'Dark')} · <button className="ghost-btn" onClick={switchTheme}>{getTheme() === 'light' ? tr('Sombre', 'Dark') : tr('Clair', 'Light')}</button></span></div>
         <div><b>Notifications</b><span>{tr('Bientôt disponible', 'Coming soon')}</span></div>
       </div>
       <p className="muted-text center"><a href="/privacy">{tr('Confidentialité', 'Privacy')}</a> · <a href="/terms">{tr('Conditions d’utilisation', 'Terms of use')}</a></p>

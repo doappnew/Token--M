@@ -4,8 +4,9 @@
 import fs from 'node:fs';
 import postcss from 'postcss';
 
+const MODE = process.argv[2] === 'emerald' ? 'emerald' : 'light';
 const src = fs.readFileSync('src/styles.css', 'utf8');
-const KEEP_DARK = /splash|\.sp-|\.fx|confetti|esp-hero|esp-car|esp-ticker|esp-cat-video|\.dcm|\.dcb|help-fab|help-chat-head|promo|\.vid|video|hero-shade|esp-game-art|mascot-glow|cat-card-art/;
+const KEEP_DARK = MODE === 'emerald' ? /splash|\.sp-|\.fx|confetti|\.dcm|\.dcb/ : /splash|\.sp-|\.fx|confetti|esp-hero|esp-car|esp-ticker|esp-cat-video|\.dcm|\.dcb|help-fab|help-chat-head|promo|\.vid|video|hero-shade|esp-game-art|mascot-glow|cat-card-art/;
 
 function toHsl(r, g, b) {
   r /= 255; g /= 255; b /= 255;
@@ -39,6 +40,12 @@ function parse(tok) {
 }
 const fmt = (r, g, b, a) => (a >= 0.995 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${+a.toFixed(3)})`);
 
+const hueToEmerald = (h, s) => (h >= 185 && h <= 335 && s > 0.1 ? 163 : h);
+function econv(tok) {
+  const c = parse(tok); if (!c) return tok;
+  const [h, s, l] = toHsl(c.r, c.g, c.b);
+  const [r, g, b] = fromHsl(hueToEmerald(h, s), s, l); return fmt(r, g, b, c.a);
+}
 let acc = false; // une couleur d'accent a été conservée dans la règle en cours
 function conv(tok, mode) {
   const c = parse(tok); if (!c) return tok;
@@ -62,7 +69,7 @@ function conv(tok, mode) {
   }
   const [r, g, b] = fromHsl(h, s, l); return fmt(r, g, b, c.a);
 }
-const modeOf = (prop) => /^(background|background-color|background-image)$/.test(prop) ? 'bg'
+const modeOf = (prop) => (MODE === 'emerald' && prop.startsWith('--')) ? 'bg' : /^(background|background-color|background-image)$/.test(prop) ? 'bg'
   : /^(border|border-(top|right|bottom|left)(-color)?|border-color|outline|outline-color)$/.test(prop) ? 'border'
   : /shadow|filter/.test(prop) ? 'shadow'
   : /^(color|fill|stroke|-webkit-text-fill-color|-webkit-text-stroke|caret-color)$/.test(prop) ? 'text' : null;
@@ -81,19 +88,19 @@ function walkRules(container, into) {
       node.each((d) => { if (d.type !== 'decl') return; const m = modeOf(d.prop); if (m && COLOR_RE.test(d.value)) { COLOR_RE.lastIndex = 0; decls.push({ prop: d.prop, value: d.value, m }); } COLOR_RE.lastIndex = 0; });
       const r = node.clone({ nodes: [] }); let any = false;
       // 1er passage : fonds et bordures (détecte les accents)
-      for (const d of decls.filter((x) => x.m !== 'text')) { r.append({ prop: d.prop, value: d.value.replace(COLOR_RE, (t) => conv(t, d.m)) }); any = true; }
+      for (const d of decls.filter((x) => x.m !== 'text')) { r.append({ prop: d.prop, value: d.value.replace(COLOR_RE, (t) => (MODE === 'emerald' ? econv(t) : conv(t, d.m))) }); any = true; }
       // 2e passage : textes, sauf s'ils reposent sur un fond d'accent (bouton jaune, pastille…)
-      if (!acc) for (const d of decls.filter((x) => x.m === 'text')) { r.append({ prop: d.prop, value: d.value.replace(COLOR_RE, (t) => conv(t, 'text')) }); any = true; }
+      if (!acc || MODE === 'emerald') for (const d of decls.filter((x) => x.m === 'text')) { r.append({ prop: d.prop, value: d.value.replace(COLOR_RE, (t) => (MODE === 'emerald' ? econv(t) : conv(t, 'text'))) }); any = true; }
       if (any) into.append(r);
     }
   });
 }
 walkRules(root, out);
-const base = `/* GÉNÉRÉ par scripts/make-light-css.mjs : ne pas modifier à la main. */
+const base = MODE === 'emerald' ? `/* GÉNÉRÉ par scripts/make-light-css.mjs emerald : ne pas modifier à la main. */\n:root { background: #04201c; }\n` : `/* GÉNÉRÉ par scripts/make-light-css.mjs : ne pas modifier à la main. */
 :root[data-theme="light"] { --text: #12302f; --muted: #4d6f6c; --line: rgba(10, 110, 100, .26); --panel: #f2f8f6; color: #12302f; background: #ffffff; }
 :root[data-theme="light"] body { background: #ffffff; color: #12302f; }
 `;
-const extra = `
+const extra = MODE === 'emerald' ? `\n.splash { background: radial-gradient(ellipse at 50% 18%, #19b394 0, #0b7a6a 36%, #064a46 70%, #021f22 100%); }\n` : `
 /* Retouches manuelles du thème clair */
 :root[data-theme="light"] { --gold2: #0b7a69; }
 .esp-hero, .esp-car, .esp-ticker, .splash { color: #fff; --muted: #e1f1fb; --text: #fff; }
@@ -107,5 +114,5 @@ const extra = `
 .bottom-nav { background: rgba(255,255,255,.97); border-top-color: rgba(10,110,100,.3); }
 .bottom-nav button { color: #3f6663; }
 `;
-fs.writeFileSync('src/styles.light.css', base + out.toString() + extra);
-console.log('styles.light.css', fs.statSync('src/styles.light.css').size, 'octets');
+fs.writeFileSync(MODE === 'emerald' ? 'src/styles.emerald.css' : 'src/styles.light.css', base + out.toString() + extra);
+console.log(MODE, 'ok');
