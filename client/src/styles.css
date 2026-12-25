@@ -1163,3 +1163,6 @@ html,body{max-width:100%;overflow-x:hidden}
 /* Splash : 10 catégories sur deux lignes */
 .sp-cats { flex-wrap: wrap; justify-content: center; max-width: 330px; }
 .sp-cats img { width: clamp(34px, 9.5vw, 48px); }
+
+/* Textes dégradés : les thèmes réécrivent « background » et perdaient le détourage du texte (bloc doré plein). */
+.esp-hero h1 span, .wordmark, .gs-main h1 { -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; -webkit-text-fill-color: transparent; }
