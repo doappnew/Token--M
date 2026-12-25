@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'content', 'questions');
-export const SEED_BATCHES = ['batch-004'];
+export const SEED_BATCHES = ['batch-001', 'batch-002', 'batch-003', 'batch-004'];
 
 export async function seedQuestions(supabase, log = console.log) {
   for (const name of SEED_BATCHES) {
